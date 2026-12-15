@@ -18,7 +18,7 @@ Langage visuel commun des apps macOS Aervorn (Navloom, Nuvora, Flux, Glypho, Ves
 ## Utilisation dans une app
 
 ```json
-"dependencies": { "aervorn-ui": "github:Aervorn/aervorn-ui#v0.1.1" }
+"dependencies": { "aervorn-ui": "github:Aervorn/aervorn-ui#v0.1.2" }
 ```
 
 ```css

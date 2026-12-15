@@ -1,6 +1,6 @@
 {
   "name": "aervorn-ui",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Langage visuel commun des apps macOS Aervorn : variables CSS, styles de base, composants partagés",
   "license": "MIT",
   "private": true,
