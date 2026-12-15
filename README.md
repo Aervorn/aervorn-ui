@@ -42,4 +42,4 @@ Le modèle contient `fonts.rs` (liste des polices installées) et la commande `r
 
 ## État
 
-Version 0.1.0, locale : rien n'est publié sur GitHub. Les 5 apps ne l'utilisent pas encore ; elles ont chacune leur copie des mêmes styles.
+Le paquet est publié sur GitHub (`Aervorn/aervorn-ui`, public) et utilisé par les 5 apps (Navloom, Nuvora, Flux, Glypho, Vestora). Le dossier `template/` est aussi publié dans le dépôt privé `Aervorn/aervorn-app-template`, avec son `CLAUDE.md` : après un changement de `template/` ici, recopie-le là-bas.
