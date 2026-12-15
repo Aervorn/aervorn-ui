@@ -21,6 +21,7 @@
   /* Titre de la fenêtre À propos */
   --text-title: 26px;
   /* Code dans les notes de version */
+  --text-12: 12px; /* entre --text-s (11,5) et --text-m (13) : légendes, boutons compacts */
   --text-code: 12px;
   /* Espacement des libellés en capitales (« BIBLIOTHÈQUE », titres des conteneurs) */
   --label-tracking: 0.08em;
