@@ -17,8 +17,10 @@ module.exports = {
           "transparent", "currentColor", "inherit", "initial", "unset", "none", "0", "auto", "50%", "100%", "999px", "9999px",
           // Formes et titres d'illustration : rayons de 1 à 3 px (puces, barres), rayons en %, tailles de 16 px et plus, em/rem, calc()
           "/^[1-3]px$/", "/^\\d+%$/", "/^(1[6-9]|[2-9]\\d)px$/", "/^[\\d.]+r?em$/", "/^calc\\(/",
+          // Teintes dérivées d'une variable (`color-mix(... var(--accent) ...)`), anneaux de focus et ombres internes, déjà bâtis sur des tokens
+          "/^color-mix\\(.*var\\(--/", "/^var\\(--[\\w-]+\\),?$/", "inset", "/^[0-4](\\.\\d+)?px,?$/",
         ],
-        // `color-mix(...)`, `light-dark(...)` et `rgb(...)` écrits en dur sont refusés ; `var(--…)` seul passe
+        // `light-dark(...)` et `rgb(...)` écrits en dur sont refusés (`color-mix` n'est accepté que s'il part d'un `var(--…)`) ; `var(--…)` seul passe
         ignoreFunctions: false,
         disableFix: true,
         severity: "warning",
