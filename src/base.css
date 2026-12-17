@@ -1,4 +1,4 @@
-/* aervorn-ui · styles communs : boutons, touches de raccourci, fenêtre À propos, toast, notes de version.
+/* aervorn-ui · styles communs : boutons, sélecteur segmenté, touches de raccourci, fenêtre À propos, toast, notes de version.
    À importer après tokens.css. */
 
 * {
@@ -112,6 +112,37 @@ textarea {
 
 .button:disabled {
   opacity: 0.5;
+}
+
+/* Sélecteur segmenté : choix exclusif entre quelques boutons à texte (Apparence : Système / Clair / Sombre).
+   <div className="segmented" role="group"> avec un <button className="selected"> pour le choix actif. */
+.segmented {
+  display: flex;
+  flex-shrink: 0;
+  gap: 2px;
+  padding: 2px;
+  border-radius: var(--radius-m);
+  background: var(--chip-bg);
+}
+
+.segmented button {
+  padding: 4px 12px;
+  border: none;
+  border-radius: var(--radius-s);
+  background: none;
+  font: inherit;
+  color: var(--text-secondary);
+}
+
+.segmented button:hover {
+  color: var(--text);
+}
+
+.segmented button.selected {
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow-segment);
+  font-weight: 600;
+  color: var(--text);
 }
 
 .keys {

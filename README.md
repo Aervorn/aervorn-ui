@@ -7,7 +7,7 @@ Langage visuel commun des apps macOS Aervorn (Navloom, Nuvora, Flux, Glypho, Ves
 | Fichier | Rôle |
 | --- | --- |
 | `src/tokens.css` | Variables : couleurs `light-dark()`, tailles, rayons, ombres, polices |
-| `src/base.css` | Réinitialisation, boutons, touches de raccourci, À propos, toast, notes de version |
+| `src/base.css` | Réinitialisation, boutons, sélecteur segmenté (`.segmented`), touches de raccourci, À propos, toast, notes de version |
 | `src/Keys.tsx` | Raccourci dessiné en touches séparées (`⌘ ,`) |
 | `src/toast.tsx` | `showToast` et `<Toaster />` |
 | `src/UpdateNotes.tsx`, `src/notes.ts` | Notes de version bilingues |
@@ -17,7 +17,7 @@ Langage visuel commun des apps macOS Aervorn (Navloom, Nuvora, Flux, Glypho, Ves
 ## Utilisation dans une app
 
 ```json
-"dependencies": { "aervorn-ui": "github:Aervorn/aervorn-ui#v0.1.3" }
+"dependencies": { "aervorn-ui": "github:Aervorn/aervorn-ui#v0.1.4" }
 ```
 
 ```css

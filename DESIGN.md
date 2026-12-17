@@ -30,7 +30,7 @@ Une app nouvelle part du dépôt modèle `Aervorn/aervorn-app-template`. Une app
 
 **Fenêtre À propos** : 380 px, titre de 26 px, bloc « Tes données restent sur ton Mac » avec un texte **exact** sur ce que l'app envoie (ou non) sur Internet, crédits, lien vers le code source.
 
-**Réglages** : écran (pas une fenêtre modale), cartes rangées en **colonnes explicites** de hauteurs proches, jamais en rangées (elles laissent des trous). Choix de la police : liste des polices installées + une phrase d'exemple dessous, sans texte d'aide.
+**Réglages** : écran (pas une fenêtre modale), cartes rangées en **colonnes explicites** de hauteurs proches, jamais en rangées (elles laissent des trous). Choix de la police : liste des polices installées + une phrase d'exemple dessous, sans texte d'aide. Apparence (Système / Clair / Sombre) : sélecteur segmenté `.segmented` de `base.css`, jamais une liste déroulante.
 
 **Boutons** : 28 px de haut, 12 px de marge latérale, variantes `.button`, `.primary`, `.danger`, `.plain`. **Menus contextuels** : 210 px de large, 4 px de marge intérieure.
 
