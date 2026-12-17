@@ -13,7 +13,6 @@ Langage visuel commun des apps macOS Aervorn (Navloom, Nuvora, Flux, Glypho, Ves
 | `src/UpdateNotes.tsx`, `src/notes.ts` | Notes de version bilingues |
 | `src/errors.ts` | `errorText(e)` : message lisible d'une erreur |
 | `stylelint/index.cjs` | Refuse couleurs, rayons et tailles de texte écrits en dur |
-| `template/` | Squelette d'app Tauri + React à copier pour une nouvelle app (à sortir dans son propre dépôt GitHub « modèle ») |
 
 ## Utilisation dans une app
 
@@ -42,4 +41,4 @@ Le modèle contient `fonts.rs` (liste des polices installées) et la commande `r
 
 ## État
 
-Le paquet est publié sur GitHub (`Aervorn/aervorn-ui`, public) et utilisé par les 5 apps (Navloom, Nuvora, Flux, Glypho, Vestora). Le dossier `template/` est aussi publié dans le dépôt privé `Aervorn/aervorn-app-template`, avec son `CLAUDE.md` : après un changement de `template/` ici, recopie-le là-bas.
+Le paquet est publié sur GitHub (`Aervorn/aervorn-ui`, public) et utilisé par les 6 apps (Navloom, Nuvora, Flux, Glypho, Vestora, Cairn). Le modèle d'app a son propre dépôt privé, `Aervorn/aervorn-app-template` (marqué « Template repository », dossier local `~/Developer/aervorn-app-template`) : c'est là qu'on le modifie.

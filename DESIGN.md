@@ -2,7 +2,7 @@
 
 Ce fichier est le **résumé** à relire avant de toucher à l'interface. Le détail (captures, historique des choix) est dans Trilium ; en cas de doute, c'est le code de `aervorn-ui` qui fait foi.
 
-Une app nouvelle part du dossier `template/`. Une app existante importe `aervorn-ui/tokens.css` puis `aervorn-ui/base.css`.
+Une app nouvelle part du dépôt modèle `Aervorn/aervorn-app-template`. Une app existante importe `aervorn-ui/tokens.css` puis `aervorn-ui/base.css`.
 
 ## Règles
 
