@@ -26,7 +26,12 @@ Une app nouvelle part du dépôt modèle `Aervorn/aervorn-app-template`. Une app
 - **Panneau des Réglages** : en bas de la colonne la plus courte, choisie une fois pour toutes ; il ne change pas de colonne selon les options.
 - **Développement et versions de test** (identifiant en `.test`) : rien n'est cherché, la ligne devient un « Version x.y.z » fixe.
 - **Notes de version** : `latest.json` contient les deux langues, `<!-- lang:en -->` puis `<!-- lang:fr -->`, tirées de la section `### <version>` de chaque README.
-- LabPanel et HookBar gardent leur propre interface, avec le même comportement et les mêmes textes.
+- LabPanel et HookBar gardent leur propre interface, avec le même comportement et les mêmes textes. HookBar (Swift, Sparkle) a ces différences :
+  - la première recherche part dès le lancement, pas après 4 s ;
+  - tant qu'une version trouvée automatiquement attend une réponse, il n'y a pas d'autre recherche ;
+  - « Dernière recherche » compte aussi les recherches échouées ;
+  - la fenêtre, la progression et les erreurs sont celles de Sparkle, avec ses textes (« Pas maintenant », « Ignorer cette version ») ;
+  - `SUAllowsAutomaticUpdates` doit rester à `false`, sinon Sparkle peut installer sans demander.
 
 **Erreurs et confirmations**
 - Erreur liée à une vue : bandeau dans la vue.
