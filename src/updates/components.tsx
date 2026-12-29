@@ -82,7 +82,7 @@ export function UpdateDialog({ updater }: { updater: Updater }) {
   );
 }
 
-/** Panneau « Mises à jour » des Réglages, carte comprise : en bas de la dernière colonne. */
+/** Panneau « Mises à jour » des Réglages, carte comprise : en bas de la colonne la plus courte. */
 export function UpdateSettings({ updater }: { updater: Updater }) {
   const state = useUpdater(updater);
   const { enabled, current, phase, found, installed, lastCheck, auto } = state;

@@ -23,7 +23,7 @@ Une app nouvelle part du dépôt modèle `Aervorn/aervorn-app-template`. Une app
 - **Fenêtre** : version proposée, version installée, notes de version (`UpdateNotes`), « Plus tard » et « Installer et relancer ». Échap ou un clic à côté la ferment.
 - **Installation** : la fenêtre se ferme, la ligne et le bouton des Réglages montrent « Téléchargement… 40 % » puis « Installation… » et ne répondent plus. En cas d'échec, un toast donne la cause et la mise à jour reste proposée.
 - **Relance annulée** : si la mise à jour est installée mais que l'app n'a pas pu se relancer, la ligne et le bouton des Réglages deviennent « Relancer X », et la fenêtre « Mise à jour installée ». Rien n'est retéléchargé, et la recherche s'arrête jusqu'à la relance.
-- **Panneau des Réglages** : en bas de la dernière colonne.
+- **Panneau des Réglages** : en bas de la colonne la plus courte, choisie une fois pour toutes ; il ne change pas de colonne selon les options.
 - **Développement et versions de test** (identifiant en `.test`) : rien n'est cherché, la ligne devient un « Version x.y.z » fixe.
 - **Notes de version** : `latest.json` contient les deux langues, `<!-- lang:en -->` puis `<!-- lang:fr -->`, tirées de la section `### <version>` de chaque README.
 - LabPanel et HookBar gardent leur propre interface, avec le même comportement et les mêmes textes.

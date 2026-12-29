@@ -60,7 +60,7 @@ Puis, dans l'interface :
 | Au lancement, une fois les réglages lus | `useEffect(() => updater.start(), [])` |
 | Pied de la barre latérale, sous Réglages | `<UpdateRow updater={updater} />` |
 | Racine de l'app | `<UpdateDialog updater={updater} />` et `<Toaster />` |
-| Réglages, bas de la dernière colonne | `<UpdateSettings updater={updater} />` |
+| Réglages, bas de la colonne la plus courte | `<UpdateSettings updater={updater} />` |
 | Menu « Rechercher les mises à jour… » | `updater.check("request")` |
 
 Ces composants se redessinent avec leur parent : il doit suivre la langue (`useTranslation`).
