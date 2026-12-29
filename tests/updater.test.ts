@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import * as toast from "../src/toast";
 import { updateReason } from "../src/updates/errors";
 import { pluginBackend, type FoundUpdate, type UpdateBackend } from "../src/updates/backend";
 import { updateTexts } from "../src/updates/texts";
@@ -146,6 +147,19 @@ describe("recherche demandée", () => {
     expect(state().dialogOpen).toBe(true);
     expect(check).toHaveBeenCalledTimes(1);
     expect(toasts).toEqual([]);
+  });
+
+  it("l'ouverture de la fenêtre retire l'ancien message", async () => {
+    const hide = vi.spyOn(toast, "hideToast");
+    const check = vi.fn<() => Promise<FoundUpdate | null>>().mockImplementationOnce(offline).mockResolvedValue(NEW);
+    const { updater, toasts, state } = app({}, { check });
+    await updater.check("request");
+    expect(toasts).toHaveLength(1);
+    expect(hide).not.toHaveBeenCalled();
+    await updater.check("request");
+    expect(state().dialogOpen).toBe(true);
+    expect(hide).toHaveBeenCalledTimes(1);
+    hide.mockRestore();
   });
 
   it("rejoint la recherche automatique en cours, et annonce son résultat", async () => {

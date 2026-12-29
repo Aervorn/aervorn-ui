@@ -1,5 +1,5 @@
 export { Keys } from "./Keys";
-export { Toaster, showToast } from "./toast";
+export { hideToast, Toaster, showToast } from "./toast";
 export { errorText } from "./errors";
 export { UpdateNotes } from "./UpdateNotes";
 export { notesFor, parseNotes } from "./notes";

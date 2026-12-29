@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { errorText } from "../errors";
-import { showToast } from "../toast";
+import { hideToast, showToast } from "../toast";
 import type { FoundUpdate, UpdateBackend } from "./backend";
 import { updateReason } from "./errors";
 import { updateTexts, type UpdateTexts } from "./texts";
@@ -114,6 +114,8 @@ export function createUpdater(options: UpdaterOptions): Updater {
   };
   const listeners = new Set<() => void>();
   const set = (next: Partial<UpdaterState>) => {
+    // Un ancien message (l'échec de la recherche précédente…) resterait par-dessus la fenêtre
+    if (next.dialogOpen && !state.dialogOpen) hideToast();
     state = { ...state, ...next };
     listeners.forEach((l) => l());
   };

@@ -13,6 +13,13 @@ export function showToast(text: string) {
   listeners.forEach((l) => l());
 }
 
+/** Retire le message affiché, s'il y en a un. */
+export function hideToast() {
+  if (!current) return;
+  current = null;
+  listeners.forEach((l) => l());
+}
+
 const subscribe = (l: Listener) => {
   listeners.add(l);
   return () => listeners.delete(l);
