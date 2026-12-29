@@ -286,3 +286,177 @@ textarea {
 .update-notes li { margin: 0 0 6px; line-height: 1.45; }
 .update-notes li.plain { list-style: none; margin-left: -18px; }
 .update-notes code { padding: 1px 4px; border-radius: var(--radius-xs); background: var(--chip-bg); font-family: var(--font-mono); font-size: var(--text-code); }
+
+/* Mises à jour : ligne du pied de la barre latérale, fenêtre et panneau des Réglages (composants de `updates/`).
+   Rien à redéfinir dans une app : ces trois éléments sont identiques partout. */
+.updates-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 30px;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-m);
+  background: transparent;
+  font-size: var(--text-m);
+  text-align: left;
+  color: var(--text-secondary);
+}
+
+.updates-row > svg {
+  flex: none;
+}
+
+button.updates-row:not(:disabled):hover {
+  background: var(--hover);
+  color: var(--text);
+}
+
+/* Une version est proposée : couleur du thème, avec un point à la place de l'icône */
+.updates-row.available,
+button.updates-row.available:not(:disabled):hover {
+  color: var(--accent);
+  font-weight: 500;
+}
+
+/* Recherche ou installation en cours : la ligne reste lisible, elle ne répond simplement plus */
+.updates-row:disabled {
+  opacity: 1;
+}
+
+.updates-dot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  margin: 0 4px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.updates-row-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.updates-row-label,
+.updates-row-version {
+  font-variant-numeric: tabular-nums;
+}
+
+.updates-row-version {
+  font-size: var(--text-s);
+  color: var(--text-tertiary);
+}
+
+.updates-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--backdrop);
+}
+
+.updates-dialog {
+  display: flex;
+  flex-direction: column;
+  width: 480px;
+  max-width: 92vw;
+  max-height: 88vh;
+  padding: 20px;
+  overflow-y: auto;
+  border-radius: var(--radius-card);
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow-menu);
+}
+
+.updates-dialog > * {
+  flex: none;
+}
+
+.updates-dialog > h2 {
+  margin: 0 0 14px;
+  font-size: var(--text-l);
+  font-weight: 600;
+}
+
+.updates-dialog > p {
+  margin: 0;
+  line-height: 1.5;
+  color: var(--text-secondary);
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.updates-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.updates-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px;
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-container);
+  background: var(--card);
+  box-shadow: var(--shadow-card);
+}
+
+.updates-panel > h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: var(--text-l);
+  font-weight: 600;
+}
+
+.updates-panel > h2 svg {
+  color: var(--settings-green);
+}
+
+.updates-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.updates-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.updates-toggle input {
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+/* Version à gauche, bouton à droite */
+.updates-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.updates-line,
+.updates-last {
+  font-variant-numeric: tabular-nums;
+}
+
+.updates-group > .updates-help {
+  margin: 0;
+  font-size: var(--text-xs);
+  line-height: 1.4;
+  color: var(--text-secondary);
+}

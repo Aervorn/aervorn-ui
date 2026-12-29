@@ -7,17 +7,18 @@ Langage visuel commun des apps macOS Aervorn (Navloom, Nuvora, Flux, Glypho, Ves
 | Fichier | Rôle |
 | --- | --- |
 | `src/tokens.css` | Variables : couleurs `light-dark()`, tailles, rayons, ombres, polices |
-| `src/base.css` | Réinitialisation, boutons, sélecteur segmenté (`.segmented`), touches de raccourci, À propos, toast, notes de version |
+| `src/base.css` | Réinitialisation, boutons, sélecteur segmenté (`.segmented`), touches de raccourci, À propos, toast, notes de version, mises à jour |
 | `src/Keys.tsx` | Raccourci dessiné en touches séparées (`⌘ ,`) |
 | `src/toast.tsx` | `showToast` et `<Toaster />` |
 | `src/UpdateNotes.tsx`, `src/notes.ts` | Notes de version bilingues |
+| `src/updates/` | Mises à jour : logique, textes français et anglais, `UpdateRow`, `UpdateDialog`, `UpdateSettings` |
 | `src/errors.ts` | `errorText(e)` : message lisible d'une erreur |
 | `stylelint/index.cjs` | Refuse couleurs, rayons et tailles de texte écrits en dur |
 
 ## Utilisation dans une app
 
 ```json
-"dependencies": { "aervorn-ui": "github:Aervorn/aervorn-ui#v0.1.4" }
+"dependencies": { "aervorn-ui": "github:Aervorn/aervorn-ui#v0.2.0" }
 ```
 
 ```css
@@ -31,13 +32,54 @@ import { Keys, Toaster, showToast, errorText, UpdateNotes } from "aervorn-ui";
 
 Stylelint : `.stylelintrc.cjs` avec `module.exports = { extends: ["aervorn-ui/stylelint"] };`
 
+## Mises à jour
+
+L'app crée un seul `updater`, par exemple dans `src/updater.ts` :
+
+```ts
+import { getIdentifier, getVersion } from "@tauri-apps/api/app";
+import { relaunch } from "@tauri-apps/plugin-process";
+import { check } from "@tauri-apps/plugin-updater";
+import { createUpdater, pluginBackend } from "aervorn-ui";
+import i18n from "./i18n";
+
+export const updater = createUpdater({
+  name: "Glypho",
+  backend: pluginBackend(check, relaunch),
+  version: getVersion,
+  identifier: getIdentifier,
+  dev: import.meta.env.DEV,
+  language: () => i18n.language,
+});
+```
+
+Puis, dans l'interface :
+
+| Où | Quoi |
+| --- | --- |
+| Au lancement, une fois les réglages lus | `useEffect(() => updater.start(), [])` |
+| Pied de la barre latérale, sous Réglages | `<UpdateRow updater={updater} />` |
+| Racine de l'app | `<UpdateDialog updater={updater} />` et `<Toaster />` |
+| Réglages, bas de la dernière colonne | `<UpdateSettings updater={updater} />` |
+| Menu « Rechercher les mises à jour… » | `updater.check("request")` |
+
+Ces composants se redessinent avec leur parent : il doit suivre la langue (`useTranslation`).
+
+Options utiles à certaines apps :
+- `beforeRelaunch` : à faire avant la relance (Nuvora y enregistre le canvas ouvert). Une erreur annule la relance.
+- `previousAuto` : l'ancien réglage de recherche automatique, repris une seule fois.
+- `backend` : des commandes Rust à la place des plugins (`check`, `install`, `relaunch`).
+- `updater.checkIfDue()` : à appeler depuis Rust si la fenêtre reste longtemps fermée.
+
+L'app a besoin de `lucide-react`, des plugins `updater` et `process`, et des permissions `updater:default` et `process:allow-restart`. Une app sans barre latérale (LabPanel) peut importer la logique et les textes seuls, depuis `aervorn-ui/updates`.
+
 ## Côté Rust
 
 Le modèle contient `fonts.rs` (liste des polices installées) et la commande `reveal_data_folder` ; à copier dans le `src-tauri` d'une app qui ne les a pas.
 
 ## Vérifier
 
-`npm install && npm run check` (TypeScript + stylelint).
+`npm install && npm run check` (TypeScript + stylelint), puis `npm test` (comportement des mises à jour).
 
 ## État
 

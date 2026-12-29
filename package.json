@@ -1,6 +1,6 @@
 {
   "name": "aervorn-ui",
-  "version": "0.1.4",
+  "version": "0.2.0",
   "description": "Langage visuel commun des apps macOS Aervorn : variables CSS, styles de base, composants partagés",
   "license": "MIT",
   "private": true,
@@ -9,22 +9,27 @@
   "types": "src/index.ts",
   "exports": {
     ".": "./src/index.ts",
+    "./updates": "./src/updates/index.ts",
     "./tokens.css": "./src/tokens.css",
     "./base.css": "./src/base.css",
     "./stylelint": "./stylelint/index.cjs"
   },
   "files": ["src", "stylelint", "DESIGN.md"],
   "peerDependencies": {
+    "lucide-react": ">=0.500.0",
     "react": ">=18"
   },
   "scripts": {
-    "check": "tsc --noEmit -p . && stylelint \"src/**/*.css\""
+    "check": "tsc --noEmit -p . && stylelint \"src/**/*.css\"",
+    "test": "vitest run"
   },
   "devDependencies": {
     "@types/react": "^19.0.0",
+    "lucide-react": "^1.79.0",
     "react": "^19.0.0",
     "stylelint": "^16.0.0",
     "stylelint-declaration-strict-value": "^1.10.0",
-    "typescript": "^5.6.0"
+    "typescript": "^5.6.0",
+    "vitest": "^5.1.1"
   }
 }
