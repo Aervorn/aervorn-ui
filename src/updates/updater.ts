@@ -13,9 +13,11 @@ export interface UpdaterState {
   enabled: boolean;
   /** Version installée ; vide tant que Tauri n'a pas répondu. */
   current: string;
-  phase: "idle" | "checking" | "downloading" | "installing";
+  phase: "idle" | "checking" | "downloading" | "installing" | "relaunching";
   /** La version proposée ; elle le reste si une recherche ou une installation échoue. */
   found: FoundUpdate | null;
+  /** La version proposée est installée, mais la relance n'a pas eu lieu : il ne reste qu'à relancer. */
+  installed: boolean;
   /** La dernière recherche réussie n'a rien trouvé. */
   upToDate: boolean;
   /** Téléchargement, en pour cent (`null` : taille inconnue). */
@@ -44,7 +46,8 @@ export interface UpdaterOptions {
   dev: boolean;
   /** Langue actuelle de l'interface, relue à chaque affichage : `() => i18n.language`. */
   language: () => string;
-  /** Appelée après l'installation, juste avant la relance (enregistrer un document ouvert…). Une erreur annule la relance ;
+  /** Appelée après l'installation, juste avant la relance (enregistrer un document ouvert…). Une erreur annule la relance, que
+   *  l'interface propose alors de refaire sans rien télécharger ;
    *  son message s'affiche tel quel, dans la langue de l'interface. */
   beforeRelaunch?: () => Promise<void>;
   /** Choix « Rechercher automatiquement » d'une version antérieure à cette bibliothèque, repris une seule fois. */
@@ -64,6 +67,7 @@ export interface Updater {
   check(origin: CheckOrigin): Promise<void>;
   /** Recherche automatique, seulement si c'est l'heure. Pour une app dont la fenêtre reste fermée longtemps. */
   checkIfDue(): void;
+  /** Installe la version trouvée puis relance l'app ; si elle est déjà installée, relance seulement. */
   install(): Promise<void>;
   setAuto(on: boolean): void;
   openDialog(): void;
@@ -95,6 +99,9 @@ function write(key: string, value: string) {
   }
 }
 
+/** Une installation ou une relance est en cours : plus rien ne répond jusqu'à la fin. */
+export const isBusy = ({ phase }: UpdaterState) => phase !== "idle" && phase !== "checking";
+
 const RANK: Record<CheckOrigin, number> = { auto: 0, row: 1, request: 2 };
 
 export function createUpdater(options: UpdaterOptions): Updater {
@@ -106,6 +113,7 @@ export function createUpdater(options: UpdaterOptions): Updater {
     current: "",
     phase: "idle",
     found: null,
+    installed: false,
     upToDate: false,
     percent: null,
     lastCheck: Number(read(LAST)) || null,
@@ -156,8 +164,10 @@ export function createUpdater(options: UpdaterOptions): Updater {
       if (from === "request") notify(texts().disabled);
       return;
     }
-    if (state.phase === "downloading" || state.phase === "installing") return;
+    if (isBusy(state)) return;
     if (from !== "auto" && state.found) return set({ dialogOpen: true });
+    // Installée mais pas relancée : la version en cours est périmée, chercher proposerait la même
+    if (state.installed) return;
     if (search) {
       if (RANK[from] > RANK[origin]) origin = from;
       return search;
@@ -168,7 +178,7 @@ export function createUpdater(options: UpdaterOptions): Updater {
   }
 
   function checkIfDue() {
-    if (!state.auto || search) return;
+    if (!state.auto || search || state.installed) return;
     const now = Date.now();
     if (lastSuccess !== null && now - lastSuccess < CHECK_EVERY) return;
     if (lastAttempt !== null && now - lastAttempt < RETRY_AFTER) return;
@@ -176,8 +186,9 @@ export function createUpdater(options: UpdaterOptions): Updater {
   }
 
   async function install() {
-    if (state.phase === "downloading" || state.phase === "installing") return;
+    if (isBusy(state)) return;
     set({ dialogOpen: false });
+    if (state.installed) return relaunch();
     // Une recherche automatique peut finir au même moment : elle remplace la version proposée
     if (search) await search;
     if (!state.found || state.phase !== "idle") return;
@@ -196,7 +207,12 @@ export function createUpdater(options: UpdaterOptions): Updater {
       notify(texts().installError(updateReason(e, texts())));
       return;
     }
-    set({ phase: "installing" });
+    set({ installed: true });
+    return relaunch();
+  }
+
+  async function relaunch() {
+    set({ phase: "relaunching" });
     const notRelaunched = (reason: string) => {
       set({ phase: "idle", percent: null });
       notify(texts().relaunchError(name, reason));
@@ -259,7 +275,7 @@ export function createUpdater(options: UpdaterOptions): Updater {
     checkIfDue,
     install,
     setAuto: (on) => setAuto(on),
-    openDialog: () => state.found && state.phase !== "downloading" && state.phase !== "installing" && set({ dialogOpen: true }),
+    openDialog: () => state.found && !isBusy(state) && set({ dialogOpen: true }),
     closeDialog: () => set({ dialogOpen: false }),
   };
 }

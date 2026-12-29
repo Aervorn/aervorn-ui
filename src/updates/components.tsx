@@ -2,11 +2,21 @@ import { useEffect } from "react";
 import { RefreshCw } from "lucide-react";
 import { UpdateNotes } from "../UpdateNotes";
 import { updateLang } from "./texts";
-import { useUpdater, type Updater } from "./updater";
+import { isBusy, useUpdater, type Updater, type UpdaterState } from "./updater";
+
+/** Ce que montrent la ligne et le bouton des Réglages pendant l'installation et tant qu'il reste à relancer ; sinon `null`. */
+function progressLabel({ phase, percent, installed }: UpdaterState, updater: Updater): string | null {
+  const t = updater.texts();
+  if (phase === "downloading") return t.downloading(percent);
+  if (phase === "installing") return t.installing;
+  if (phase === "relaunching") return t.relaunching;
+  return installed ? t.relaunch(updater.name) : null;
+}
 
 /** Ligne du pied de la barre latérale, sous Réglages. */
 export function UpdateRow({ updater }: { updater: Updater }) {
-  const { enabled, current, phase, found, upToDate, percent } = useUpdater(updater);
+  const state = useUpdater(updater);
+  const { enabled, current, phase, found, installed, upToDate } = state;
   const t = updater.texts();
   const icon = <RefreshCw size={15} strokeWidth={1.75} />;
   if (!enabled)
@@ -17,23 +27,14 @@ export function UpdateRow({ updater }: { updater: Updater }) {
         <span className="updates-row-version">{current}</span>
       </div>
     );
-  const busy = phase === "downloading" || phase === "installing";
+  const busy = isBusy(state);
   // Une version déjà trouvée reste proposée pendant la recherche automatique suivante
   const checking = phase === "checking" && !found;
   const label =
-    phase === "downloading"
-      ? t.downloading(percent)
-      : phase === "installing"
-        ? t.installing
-        : found
-          ? t.availableRow(found.version)
-          : checking
-            ? t.checking
-            : upToDate
-              ? t.upToDateRow(updater.name)
-              : t.rest;
+    progressLabel(state, updater) ??
+    (found ? t.availableRow(found.version) : checking ? t.checking : upToDate ? t.upToDateRow(updater.name) : t.rest);
   return (
-    <button type="button" className={`updates-row${found ? " available" : ""}`} disabled={busy || checking} title={t.installed(current)} onClick={() => void updater.check("row")}>
+    <button type="button" className={`updates-row${found ? " available" : ""}`} disabled={busy || checking} title={t.installed(current)} onClick={() => void (installed ? updater.install() : updater.check("row"))}>
       {found ? <i className="updates-dot" /> : icon}
       <span className="updates-row-label">{label}</span>
       {!found && <span className="updates-row-version">{current}</span>}
@@ -43,7 +44,7 @@ export function UpdateRow({ updater }: { updater: Updater }) {
 
 /** Fenêtre « Mise à jour disponible » : à placer une fois, à la racine de l'app. Elle ne s'ouvre jamais toute seule. */
 export function UpdateDialog({ updater }: { updater: Updater }) {
-  const { found, current, dialogOpen } = useUpdater(updater);
+  const { found, current, installed, dialogOpen } = useUpdater(updater);
   const open = dialogOpen && !!found;
 
   useEffect(() => {
@@ -61,18 +62,19 @@ export function UpdateDialog({ updater }: { updater: Updater }) {
 
   if (!dialogOpen || !found) return null;
   const t = updater.texts();
+  const title = installed ? t.installedTitle : t.title;
   return (
     <div className="updates-backdrop" onMouseDown={(e) => e.target === e.currentTarget && updater.closeDialog()}>
-      <div className="updates-dialog" role="dialog" aria-modal="true" aria-label={t.title}>
-        <h2>{t.title}</h2>
-        <p>{t.message(updater.name, found.version, current || "?")}</p>
+      <div className="updates-dialog" role="dialog" aria-modal="true" aria-label={title}>
+        <h2>{title}</h2>
+        <p>{installed ? t.installedMessage(updater.name, found.version) : t.message(updater.name, found.version, current || "?")}</p>
         <UpdateNotes notes={found.notes} lang={updateLang(updater.language())} title={t.notes} />
         <div className="updates-actions">
           <button type="button" className="button" onClick={updater.closeDialog}>
             {t.later}
           </button>
           <button type="button" className="button primary" autoFocus onClick={() => void updater.install()}>
-            {t.install}
+            {installed ? t.relaunch(updater.name) : t.install}
           </button>
         </div>
       </div>
@@ -82,12 +84,12 @@ export function UpdateDialog({ updater }: { updater: Updater }) {
 
 /** Panneau « Mises à jour » des Réglages, carte comprise : en bas de la dernière colonne. */
 export function UpdateSettings({ updater }: { updater: Updater }) {
-  const { enabled, current, phase, found, percent, lastCheck, auto } = useUpdater(updater);
+  const state = useUpdater(updater);
+  const { enabled, current, phase, found, installed, lastCheck, auto } = state;
   const t = updater.texts();
   const date = lastCheck && new Date(lastCheck).toLocaleString(updateLang(updater.language()), { dateStyle: "medium", timeStyle: "short" });
-  const label =
-    phase === "downloading" ? t.downloading(percent) : phase === "installing" ? t.installing : found ? t.show : phase === "checking" ? t.checking : t.checkNow;
-  const busy = phase === "downloading" || phase === "installing" || (phase === "checking" && !found);
+  const label = progressLabel(state, updater) ?? (found ? t.show : phase === "checking" ? t.checking : t.checkNow);
+  const busy = isBusy(state) || (phase === "checking" && !found);
   return (
     <section className="updates-panel">
       <h2>
@@ -96,7 +98,7 @@ export function UpdateSettings({ updater }: { updater: Updater }) {
       <div className="updates-group">
         <div className="updates-line">
           <span>{t.installed(current)}</span>
-          <button type="button" className={`button${found && !busy ? " primary" : ""}`} disabled={!enabled || busy} onClick={() => void updater.check("request")}>
+          <button type="button" className={`button${found && !busy ? " primary" : ""}`} disabled={!enabled || busy} onClick={() => void (installed ? updater.install() : updater.check("request"))}>
             {label}
           </button>
         </div>

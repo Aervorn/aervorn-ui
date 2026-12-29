@@ -12,7 +12,7 @@ Une app nouvelle part du dépôt modèle `Aervorn/aervorn-app-template`. Une app
 
 **Barre latérale** (250 px)
 - Pas de nom d'app en haut : l'espace sous les feux de la fenêtre reste libre.
-- Rangées de 30 px, icônes Lucide de 15 px (trait 1,75), libellés de section en petites capitales.
+- Rangées de 30 px sans bordure, 8 px de marge latérale, icônes Lucide de 15 px (trait 1,75), libellés de section en petites capitales.
 - Pied, de haut en bas : Réglages (avec les touches `⌘ ,`), Mises à jour / Version, puis la carte de l'app. La carte est cliquable et montre les données dans le Finder.
 - Le repli en rail d'icônes n'existe que dans Nuvora.
 
@@ -22,6 +22,7 @@ Une app nouvelle part du dépôt modèle `Aervorn/aervorn-app-template`. Une app
 - **Menu de l'app et Réglages** : le résultat est toujours annoncé. Une version trouvée ouvre la fenêtre ; « à jour » et les erreurs passent par un toast. Dans le menu, « Rechercher les mises à jour… » est juste sous « À propos ».
 - **Fenêtre** : version proposée, version installée, notes de version (`UpdateNotes`), « Plus tard » et « Installer et relancer ». Échap ou un clic à côté la ferment.
 - **Installation** : la fenêtre se ferme, la ligne et le bouton des Réglages montrent « Téléchargement… 40 % » puis « Installation… » et ne répondent plus. En cas d'échec, un toast donne la cause et la mise à jour reste proposée.
+- **Relance annulée** : si la mise à jour est installée mais que l'app n'a pas pu se relancer, la ligne et le bouton des Réglages deviennent « Relancer X », et la fenêtre « Mise à jour installée ». Rien n'est retéléchargé, et la recherche s'arrête jusqu'à la relance.
 - **Panneau des Réglages** : en bas de la dernière colonne.
 - **Développement et versions de test** (identifiant en `.test`) : rien n'est cherché, la ligne devient un « Version x.y.z » fixe.
 - **Notes de version** : `latest.json` contient les deux langues, `<!-- lang:en -->` puis `<!-- lang:fr -->`, tirées de la section `### <version>` de chaque README.

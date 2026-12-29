@@ -237,6 +237,39 @@ describe("installation", () => {
   });
 });
 
+describe("installée, à relancer", () => {
+  it("relance sans retélécharger, et ne cherche plus rien entre-temps", async () => {
+    let busy = true;
+    const before = async () => {
+      if (busy) throw new Error("un archivage est en cours.");
+    };
+    const { updater, state, check, install, relaunch, toasts } = app({ beforeRelaunch: before }, { check: async () => NEW });
+    updater.start();
+    await updater.check("request");
+    await updater.install();
+    expect(state()).toMatchObject({ phase: "idle", installed: true, found: NEW });
+    expect(toasts.at(-1)).toBe("La mise à jour est installée, mais Glypho n'a pas pu se relancer : un archivage est en cours.");
+    await after(2 * CHECK_EVERY);
+    expect(check).toHaveBeenCalledTimes(1);
+    await updater.check("request"); // menu
+    expect(state().dialogOpen).toBe(true);
+    busy = false;
+    await updater.install();
+    expect(install).toHaveBeenCalledTimes(1);
+    expect(relaunch).toHaveBeenCalledTimes(1);
+    expect(state()).toMatchObject({ phase: "relaunching", dialogOpen: false });
+  });
+
+  it("pareil si c'est la relance elle-même qui échoue", async () => {
+    const { updater, state, install } = app({}, { check: async () => NEW, relaunch: async () => Promise.reject("boom") });
+    await updater.check("request");
+    await updater.install();
+    await updater.install();
+    expect(install).toHaveBeenCalledTimes(1);
+    expect(state().installed).toBe(true);
+  });
+});
+
 describe("plugin de Tauri", () => {
   it("transmet notes et progression, et oublie l'ancienne proposition", async () => {
     const close = vi.fn(async () => undefined);

@@ -18,7 +18,7 @@ Langage visuel commun des apps macOS Aervorn (Navloom, Nuvora, Flux, Glypho, Ves
 ## Utilisation dans une app
 
 ```json
-"dependencies": { "aervorn-ui": "github:Aervorn/aervorn-ui#v0.2.1" }
+"dependencies": { "aervorn-ui": "github:Aervorn/aervorn-ui#v0.2.2" }
 ```
 
 ```css
@@ -66,7 +66,7 @@ Puis, dans l'interface :
 Ces composants se redessinent avec leur parent : il doit suivre la langue (`useTranslation`).
 
 Options utiles à certaines apps :
-- `beforeRelaunch` : à faire avant la relance (Nuvora y enregistre le canvas ouvert). Une erreur annule la relance.
+- `beforeRelaunch` : à faire avant la relance (Nuvora y enregistre le canvas ouvert). Une erreur annule la relance ; son message s'affiche tel quel, et l'app propose « Relancer X » sans retélécharger.
 - `previousAuto` : l'ancien réglage de recherche automatique, repris une seule fois.
 - `backend` : des commandes Rust à la place des plugins (`check`, `install`, `relaunch`).
 - `updater.checkIfDue()` : à appeler depuis Rust si la fenêtre reste longtemps fermée.
