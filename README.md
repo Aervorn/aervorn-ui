@@ -77,6 +77,25 @@ L'app a besoin de `lucide-react`, des plugins `updater` et `process`, et des per
 
 Le modèle contient `fonts.rs` (liste des polices installées) et la commande `reveal_data_folder` ; à copier dans le `src-tauri` d'une app qui ne les a pas.
 
+### Revenir au premier plan après une mise à jour
+
+Depuis sa version 2.12.6, Tauri relance l'app avec `open -n -g`, et `-g` la laisse derrière les autres fenêtres. `relaunch.rs` la rouvre sans `-g` ; si ça échoue, Tauri la relance à sa façon. À copier depuis Nuvora (`src-tauri/src/relaunch.rs`), puis à appeler dans `lib.rs` :
+
+```rust
+mod relaunch;
+
+// `.run(tauri::generate_context!())` ne donne pas accès à ces événements : il faut `.build(…)` puis `.run(…)`
+.build(tauri::generate_context!())
+.expect("erreur au lancement de l'app")
+.run(|app, event| match event {
+    tauri::RunEvent::ExitRequested { code, .. } => relaunch::exit_requested(code),
+    tauri::RunEvent::Exit => relaunch::on_exit(app), // en dernier : ce que l'app enregistre en quittant passe avant
+    _ => {}
+});
+```
+
+Rien ne change côté page. Une commande Rust qui relance l'app doit appeler `app.request_restart()` : appelé depuis le fil principal, `app.restart()` saute ces événements.
+
 ## Vérifier
 
 `npm install && npm run check` (TypeScript + stylelint), puis `npm test` (comportement des mises à jour).
