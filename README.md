@@ -30,7 +30,14 @@ Langage visuel commun des apps macOS Aervorn (Navloom, Nuvora, Flux, Glypho, Ves
 import { Keys, Toaster, showToast, errorText, UpdateNotes } from "aervorn-ui";
 ```
 
-Stylelint : `.stylelintrc.cjs` avec `module.exports = { extends: ["aervorn-ui/stylelint"] };`
+Stylelint, à installer dans l'app (`aervorn-ui` ne fournit que la règle) :
+
+```bash
+pnpm add -D stylelint@^16 stylelint-declaration-strict-value@^1   # npm install -D … pour Nuvora
+```
+
+- `.stylelintrc.cjs` : `module.exports = { extends: ["aervorn-ui/stylelint"] };`
+- `package.json`, dans `scripts` : `"lint:css": "stylelint \"src/**/*.css\""`
 
 ## Mises à jour
 
@@ -69,7 +76,7 @@ Options utiles à certaines apps :
 - `beforeRelaunch` : à faire avant la relance (Nuvora y enregistre le canvas ouvert). Une erreur annule la relance ; son message s'affiche tel quel, et l'app propose « Relancer X » sans retélécharger.
 - `previousAuto` : l'ancien réglage de recherche automatique, repris une seule fois.
 - `backend` : des commandes Rust à la place des plugins (`check`, `install`, `relaunch`).
-- `updater.checkIfDue()` : à appeler depuis Rust si la fenêtre reste longtemps fermée.
+- `updater.checkIfDue()` : à appeler quand Rust le demande, si la fenêtre peut rester masquée (voir « Côté Rust »).
 
 L'app a besoin de `lucide-react`, des plugins `updater` et `process`, et des permissions `updater:default` et `process:allow-restart`. Une app sans barre latérale (LabPanel) peut importer la logique et les textes seuls, depuis `aervorn-ui/updates`.
 
@@ -95,6 +102,25 @@ mod relaunch;
 ```
 
 Rien ne change côté page. Une commande Rust qui relance l'app doit appeler `app.request_restart()` : appelé depuis le fil principal, `app.restart()` saute ces événements.
+
+### Chercher toutes les 24 h, fenêtre masquée
+
+Une app qui reste ouverte sans fenêtre (barre des menus, Dock) voit les minuteries de sa page suspendues par macOS au bout de quelques minutes. Rust lui rappelle donc de regarder l'heure ; la page décide seule s'il faut chercher. Déjà dans le modèle :
+
+```rust
+// Dans un fil à part, lancé depuis `setup`. Attendre d'abord : la page fait elle-même la recherche du lancement.
+loop {
+    std::thread::sleep(Duration::from_secs(5 * 60));
+    let _ = app.emit("update-due", ());
+}
+```
+
+```ts
+useEffect(() => {
+  const un = listen("update-due", () => updater.checkIfDue());
+  return () => void un.then((f) => f());
+}, []);
+```
 
 ## Vérifier
 

@@ -17,7 +17,7 @@ Une app nouvelle part du dépôt modèle `Aervorn/aervorn-app-template`. Une app
 - Le repli en rail d'icônes n'existe que dans Nuvora.
 
 **Mises à jour** : identiques dans toutes les apps, textes et erreurs compris. La logique, les textes et les trois éléments (`UpdateRow`, `UpdateDialog`, `UpdateSettings`) viennent d'`aervorn-ui` ; une app n'en recopie rien et n'en change pas le style.
-- **Recherche automatique** : 4 s après chaque lancement, puis 24 h après la dernière réussite ; nouvel essai une heure après un échec. Elle se coupe dans les Réglages. Seule la ligne de la barre latérale change : aucune fenêtre ne s'ouvre toute seule, une erreur reste silencieuse.
+- **Recherche automatique** : 4 s après chaque lancement, puis 24 h après la dernière réussite ; nouvel essai une heure après un échec. Elle continue fenêtre masquée (`README.md`, « Côté Rust »). Elle se coupe dans les Réglages. Seule la ligne de la barre latérale change : aucune fenêtre ne s'ouvre toute seule, une erreur reste silencieuse.
 - **Ligne** (pied de la barre latérale, sous Réglages) : « Mises à jour » au repos, « Recherche… », « X est à jour », ou « Mise à jour x » en accent avec un point. La version de l'app est à droite, sauf quand une mise à jour est proposée. Un clic lance la recherche, ou ouvre la fenêtre si une version est trouvée.
 - **Menu de l'app et Réglages** : le résultat est toujours annoncé. Une version trouvée ouvre la fenêtre ; « à jour » et les erreurs passent par un toast. Dans le menu, « Rechercher les mises à jour… » est juste sous « À propos ».
 - **Fenêtre** : version proposée, version installée, notes de version (`UpdateNotes`), « Plus tard » et « Installer et relancer ». Échap ou un clic à côté la ferment.
