@@ -79,7 +79,7 @@ Le modèle contient `fonts.rs` (liste des polices installées) et la commande `r
 
 ### Revenir au premier plan après une mise à jour
 
-Depuis sa version 2.12.6, Tauri relance l'app avec `open -n -g`, et `-g` la laisse derrière les autres fenêtres. `relaunch.rs` la rouvre sans `-g` ; si ça échoue, Tauri la relance à sa façon. À copier depuis Nuvora (`src-tauri/src/relaunch.rs`), puis à appeler dans `lib.rs` :
+Depuis sa version 2.12.6, Tauri relance l'app avec `open -n -g`, et `-g` la laisse derrière les autres fenêtres. `relaunch.rs` la rouvre sans `-g` ; si ça échoue, Tauri la relance à sa façon. À copier depuis le modèle (`src-tauri/src/relaunch.rs`), puis à appeler dans `lib.rs` :
 
 ```rust
 mod relaunch;
