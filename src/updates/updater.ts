@@ -54,6 +54,8 @@ export interface UpdaterOptions {
   previousAuto?: () => boolean | null | undefined;
   /** Message bref ; le toast commun par défaut. */
   notify?: (text: string) => void;
+  /** Retire le message affiché, à l'ouverture de la fenêtre : à fournir avec `notify`. */
+  clearNotify?: () => void;
 }
 
 export interface Updater {
@@ -102,10 +104,19 @@ function write(key: string, value: string) {
 /** Une installation ou une relance est en cours : plus rien ne répond jusqu'à la fin. */
 export const isBusy = ({ phase }: UpdaterState) => phase !== "idle" && phase !== "checking";
 
+/** Ce que montrent la ligne et le bouton des Réglages pendant l'installation et tant qu'il reste à relancer ; sinon `null`. */
+export function progressLabel({ phase, percent, installed }: UpdaterState, updater: Updater): string | null {
+  const t = updater.texts();
+  if (phase === "downloading") return t.downloading(percent);
+  if (phase === "installing") return t.installing;
+  if (phase === "relaunching") return t.relaunching;
+  return installed ? t.relaunch(updater.name) : null;
+}
+
 const RANK: Record<CheckOrigin, number> = { auto: 0, row: 1, request: 2 };
 
 export function createUpdater(options: UpdaterOptions): Updater {
-  const { name, backend, language, notify = showToast } = options;
+  const { name, backend, language, notify = showToast, clearNotify = hideToast } = options;
   const texts = () => updateTexts(language());
 
   let state: UpdaterState = {
@@ -123,7 +134,7 @@ export function createUpdater(options: UpdaterOptions): Updater {
   const listeners = new Set<() => void>();
   const set = (next: Partial<UpdaterState>) => {
     // Un ancien message (l'échec de la recherche précédente…) resterait par-dessus la fenêtre
-    if (next.dialogOpen && !state.dialogOpen) hideToast();
+    if (next.dialogOpen && !state.dialogOpen) clearNotify();
     state = { ...state, ...next };
     listeners.forEach((l) => l());
   };

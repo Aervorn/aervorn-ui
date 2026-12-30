@@ -3,6 +3,9 @@
 
 export type UpdateLang = "fr" | "en";
 
+/** Une phrase suit la cause : elle doit finir par un point. */
+const ended = (reason: string) => (/[.!?…]$/.test(reason.trim()) ? reason.trim() : `${reason.trim()}.`);
+
 const fr = {
   // Barre latérale
   version: "Version",
@@ -37,7 +40,7 @@ const fr = {
   upToDate: (app: string, version: string) => `${app} ${version} est à jour.`,
   checkError: (reason: string) => `Impossible de rechercher les mises à jour : ${reason}`,
   installError: (reason: string) => `La mise à jour n'a pas été installée : ${reason}`,
-  relaunchError: (app: string, reason: string) => `La mise à jour est installée, mais ${app} n'a pas pu se relancer : ${reason}`,
+  relaunchError: (app: string, reason: string) => `La mise à jour est installée, mais ${app} n'a pas pu se relancer : ${ended(reason)} Clique ensuite sur « Relancer ${app} ».`,
   // Causes
   network: "le serveur n'a pas répondu correctement. Vérifie ta connexion.",
   signature: "sa signature n'est pas valide.",
@@ -77,7 +80,7 @@ const en: UpdateTexts = {
   upToDate: (app, version) => `${app} ${version} is up to date.`,
   checkError: (reason) => `Couldn't check for updates: ${reason}`,
   installError: (reason) => `The update wasn't installed: ${reason}`,
-  relaunchError: (app, reason) => `The update is installed, but ${app} couldn't restart: ${reason}`,
+  relaunchError: (app, reason) => `The update is installed, but ${app} couldn't restart: ${ended(reason)} Then click “Restart ${app}”.`,
   network: "the server didn't answer correctly. Check your connection.",
   signature: "its signature isn't valid.",
   file: "a file couldn't be read or written.",

@@ -18,7 +18,7 @@ Langage visuel commun des apps macOS Aervorn (Navloom, Nuvora, Flux, Glypho, Ves
 ## Utilisation dans une app
 
 ```json
-"dependencies": { "aervorn-ui": "github:Aervorn/aervorn-ui#v0.2.2" }
+"dependencies": { "aervorn-ui": "github:Aervorn/aervorn-ui#v0.2.3" }
 ```
 
 ```css
@@ -55,9 +55,15 @@ export const updater = createUpdater({
   backend: pluginBackend(check, relaunch),
   version: getVersion,
   identifier: getIdentifier,
-  dev: import.meta.env.DEV,
+  dev: import.meta.env.DEV || import.meta.env.TAURI_ENV_DEBUG === "true",
   language: () => i18n.language,
 });
+```
+
+`tauri build --debug` construit la page comme pour une version publiée : `import.meta.env.DEV` y vaut `false`. Pour que la mise à jour y soit coupée aussi, `vite.config.ts` doit laisser passer la variable de Tauri :
+
+```ts
+envPrefix: ["VITE_", "TAURI_ENV_DEBUG"],
 ```
 
 Puis, dans l'interface :
@@ -75,10 +81,19 @@ Ces composants se redessinent avec leur parent : il doit suivre la langue (`useT
 Options utiles à certaines apps :
 - `beforeRelaunch` : à faire avant la relance (Nuvora y enregistre le canvas ouvert). Une erreur annule la relance ; son message s'affiche tel quel, et l'app propose « Relancer X » sans retélécharger.
 - `previousAuto` : l'ancien réglage de recherche automatique, repris une seule fois.
-- `backend` : des commandes Rust à la place des plugins (`check`, `install`, `relaunch`).
+- `backend` : des commandes Rust à la place des plugins (`check`, `install`, `relaunch`). La recherche est limitée à 30 s, les erreurs du plugin sont renvoyées telles quelles (la bibliothèque les reconnaît et les traduit), et l'installation ne relance pas l'app : c'est une commande à part.
+- `notify` et `clearNotify` : afficher et retirer les messages brefs ailleurs que dans le toast commun. À fournir ensemble.
 - `updater.checkIfDue()` : à appeler quand Rust le demande, si la fenêtre peut rester masquée (voir « Côté Rust »).
 
-L'app a besoin de `lucide-react`, des plugins `updater` et `process`, et des permissions `updater:default` et `process:allow-restart`. Une app sans barre latérale (LabPanel) peut importer la logique et les textes seuls, depuis `aervorn-ui/updates`.
+L'app a besoin de `lucide-react` (sauf si elle n'importe que `aervorn-ui/updates`), des plugins `updater` et `process`, et des permissions `updater:default` et `process:allow-restart`. Une app sans barre latérale (LabPanel) peut importer la logique et les textes seuls, depuis `aervorn-ui/updates` : `createUpdater`, `useUpdater`, `isBusy`, `progressLabel`, `notesFor`, `parseNotes`.
+
+## Tests avec Vitest
+
+Le paquet est publié en TypeScript. Une app qui teste du code important `aervorn-ui` doit demander à Vitest de le transformer, dans `vite.config.ts` :
+
+```ts
+test: { server: { deps: { inline: ["aervorn-ui"] } } },
+```
 
 ## Côté Rust
 
@@ -128,4 +143,4 @@ useEffect(() => {
 
 ## État
 
-Le paquet est publié sur GitHub (`Aervorn/aervorn-ui`, public) et utilisé par les 6 apps (Navloom, Nuvora, Flux, Glypho, Vestora, Cairn). Le modèle d'app a son propre dépôt privé, `Aervorn/aervorn-app-template` (marqué « Template repository », dossier local `~/Developer/aervorn-app-template`) : c'est là qu'on le modifie.
+Le paquet est publié sur GitHub (`Aervorn/aervorn-ui`, public) et utilisé par les 6 apps (Navloom, Nuvora, Flux, Glypho, Vestora, Cairn). LabPanel n'en prend que `aervorn-ui/updates`, sans les styles ni les composants. Le modèle d'app a son propre dépôt privé, `Aervorn/aervorn-app-template` (marqué « Template repository », dossier local `~/Developer/aervorn-app-template`) : c'est là qu'on le modifie.

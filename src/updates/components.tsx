@@ -2,16 +2,7 @@ import { useEffect } from "react";
 import { RefreshCw } from "lucide-react";
 import { UpdateNotes } from "../UpdateNotes";
 import { updateLang } from "./texts";
-import { isBusy, useUpdater, type Updater, type UpdaterState } from "./updater";
-
-/** Ce que montrent la ligne et le bouton des Réglages pendant l'installation et tant qu'il reste à relancer ; sinon `null`. */
-function progressLabel({ phase, percent, installed }: UpdaterState, updater: Updater): string | null {
-  const t = updater.texts();
-  if (phase === "downloading") return t.downloading(percent);
-  if (phase === "installing") return t.installing;
-  if (phase === "relaunching") return t.relaunching;
-  return installed ? t.relaunch(updater.name) : null;
-}
+import { isBusy, progressLabel, useUpdater, type Updater } from "./updater";
 
 /** Ligne du pied de la barre latérale, sous Réglages. */
 export function UpdateRow({ updater }: { updater: Updater }) {

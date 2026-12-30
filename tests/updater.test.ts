@@ -3,7 +3,7 @@ import * as toast from "../src/toast";
 import { updateReason } from "../src/updates/errors";
 import { pluginBackend, type FoundUpdate, type UpdateBackend } from "../src/updates/backend";
 import { updateTexts } from "../src/updates/texts";
-import { CHECK_EVERY, createUpdater, FIRST_CHECK, RETRY_AFTER, TICK, type UpdaterOptions } from "../src/updates/updater";
+import { CHECK_EVERY, createUpdater, FIRST_CHECK, progressLabel, RETRY_AFTER, TICK, type UpdaterOptions } from "../src/updates/updater";
 
 const NEW: FoundUpdate = { version: "1.1.0", notes: "" };
 const HOUR = RETRY_AFTER;
@@ -233,7 +233,7 @@ describe("installation", () => {
     await ko.updater.check("request");
     await ko.updater.install();
     expect(ko.relaunch).not.toHaveBeenCalled();
-    expect(ko.toasts.at(-1)).toBe("La mise à jour est installée, mais Glypho n'a pas pu se relancer : le disque est plein.");
+    expect(ko.toasts.at(-1)).toBe("La mise à jour est installée, mais Glypho n'a pas pu se relancer : le disque est plein. Clique ensuite sur « Relancer Glypho ».");
   });
 });
 
@@ -248,7 +248,7 @@ describe("installée, à relancer", () => {
     await updater.check("request");
     await updater.install();
     expect(state()).toMatchObject({ phase: "idle", installed: true, found: NEW });
-    expect(toasts.at(-1)).toBe("La mise à jour est installée, mais Glypho n'a pas pu se relancer : un archivage est en cours.");
+    expect(toasts.at(-1)).toBe("La mise à jour est installée, mais Glypho n'a pas pu se relancer : un archivage est en cours. Clique ensuite sur « Relancer Glypho ».");
     await after(2 * CHECK_EVERY);
     expect(check).toHaveBeenCalledTimes(1);
     await updater.check("request"); // menu
@@ -268,6 +268,24 @@ describe("installée, à relancer", () => {
     expect(install).toHaveBeenCalledTimes(1);
     expect(state().installed).toBe(true);
   });
+
+  it("la cause finit par un point avant la phrase suivante", async () => {
+    const { updater, toasts } = app({}, { check: async () => NEW, relaunch: async () => Promise.reject("boom") });
+    await updater.check("request");
+    await updater.install();
+    expect(toasts.at(-1)).toBe("La mise à jour est installée, mais Glypho n'a pas pu se relancer : erreur inattendue (boom). Clique ensuite sur « Relancer Glypho ».");
+    expect(progressLabel(updater.getState(), updater)).toBe("Relancer Glypho");
+    expect(updateTexts("en").relaunchError("Glypho", "the disk is full")).toMatch(/the disk is full\. Then click “Restart Glypho”\.$/);
+  });
+});
+
+it("ouvrir la fenêtre retire le message de l'app, si elle a le sien", async () => {
+  const clearNotify = vi.fn();
+  const { updater } = app({ clearNotify }, { check: async () => NEW });
+  await updater.check("row");
+  expect(clearNotify).not.toHaveBeenCalled();
+  await updater.check("row");
+  expect(clearNotify).toHaveBeenCalledTimes(1);
 });
 
 describe("plugin de Tauri", () => {
