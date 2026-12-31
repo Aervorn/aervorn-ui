@@ -25,7 +25,7 @@ Une app nouvelle part du dépôt modèle `Aervorn/aervorn-app-template`. Une app
 - **Relance annulée** : si la mise à jour est installée mais que l'app n'a pas pu se relancer, la ligne et le bouton des Réglages deviennent « Relancer X », et la fenêtre « Mise à jour installée ». Le message donne la cause, puis dit de cliquer sur « Relancer X ». Rien n'est retéléchargé, et la recherche s'arrête jusqu'à la relance.
 - **Après la relance**, l'app revient au premier plan. Tauri seul la laisse derrière les autres fenêtres : voir `relaunch.rs` dans la section « Côté Rust » de `README.md`.
 - **Barre latérale réduite en icônes** (Nuvora seulement) : `UpdateRow` n'y est pas. Un point de 7 px en `var(--accent)`, en haut à droite de l'icône Réglages, signale une version trouvée, en cours d'installation ou à relancer (`found` ou `installed`). L'infobulle de l'icône est complétée par `availableRow(version)`, ou `relaunch(nom)` s'il ne reste qu'à relancer. Le clic ouvre les Réglages, comme d'habitude.
-- **Panneau des Réglages** : en bas de la colonne la plus courte, choisie une fois pour toutes ; il ne change pas de colonne selon les options.
+- **Section des Réglages** : toujours la dernière. Repliée, elle affiche la version, ou « Mise à jour x » si une version est trouvée.
 - **Développement et versions de test** (identifiant en `.test`, ou compilation avec `tauri build --debug`) : rien n'est cherché, la ligne devient un « Version x.y.z » fixe.
 - **Notes de version** : `latest.json` contient les deux langues, `<!-- lang:en -->` puis `<!-- lang:fr -->`, tirées de la section `### <version>` de chaque README.
 - LabPanel et HookBar gardent leur propre interface, avec le même comportement et les mêmes textes. LabPanel les prend dans `aervorn-ui/updates`. HookBar (Swift, Sparkle) a ces différences :
@@ -43,7 +43,13 @@ Une app nouvelle part du dépôt modèle `Aervorn/aervorn-app-template`. Une app
 
 **Fenêtre À propos** : 380 px, titre de 26 px, bloc « Tes données restent sur ton Mac » avec un texte **exact** sur ce que l'app envoie (ou non) sur Internet, crédits, lien vers le code source.
 
-**Réglages** : écran (pas une fenêtre modale), cartes rangées en **colonnes explicites** de hauteurs proches, jamais en rangées (elles laissent des trous). Choix de la police : liste des polices installées + une phrase d'exemple dessous, sans texte d'aide. Apparence (Système / Clair / Sombre) et Langue (Système / Français / English) : sélecteurs segmentés `.segmented` de `base.css`, jamais une liste déroulante ; le premier choix s'appelle « Système » dans les deux.
+**Réglages** : écran (pas une fenêtre modale), **une seule colonne** centrée (720 px au plus) de sections dépliables. Tout vient d'`aervorn-ui` (`SettingsList`, `SettingsSection`, `SettingRow`…) ; une app n'en refait pas le style.
+- **Section** : icône Lucide de 17 px teintée, titre, et à droite un **résumé** des valeurs essentielles quand elle est repliée. Plusieurs peuvent être ouvertes à la fois, et l'app retient lesquelles. À la première ouverture, seule la première section est dépliée.
+- **Une ligne par réglage** : nom à gauche, commande à droite. Aide facultative sous le nom, en une phrase courte ; elle dit ce que le nom ne dit pas déjà. Une section longue se découpe avec `SettingsGroup`.
+- **Oui ou non** : un interrupteur (`Switch`), jamais une case à cocher. **Deux à quatre choix courts** : `Segmented`. **Au-delà** : une liste déroulante, pas une grille de cartes ni une longue liste.
+- **Mises à jour** : dernière section.
+
+Choix de la police : liste des polices installées + une phrase d'exemple dessous, sans texte d'aide. Apparence (Système / Clair / Sombre) et Langue (Système / Français / English) : sélecteurs `Segmented`, jamais une liste déroulante ; le premier choix s'appelle « Système » dans les deux.
 
 **Boutons** : 28 px de haut, 12 px de marge latérale, variantes `.button`, `.primary`, `.danger`, `.plain`. **Menus contextuels** : 210 px de large, 4 px de marge intérieure.
 

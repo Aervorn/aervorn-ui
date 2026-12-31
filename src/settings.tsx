@@ -1,0 +1,117 @@
+import { useId, useState, type ReactNode } from "react";
+import { ChevronRight, type LucideIcon } from "lucide-react";
+
+/** Écran des Réglages : une seule colonne centrée de sections dépliables. */
+export function SettingsList({ children }: { children: ReactNode }) {
+  return <div className="settings-list">{children}</div>;
+}
+
+const TINTS = { blue: "var(--settings-blue)", purple: "var(--settings-purple)", green: "var(--settings-green)" };
+const storageKey = (id: string) => `settings-section:${id}`;
+
+function savedOpen(id: string, fallback: boolean) {
+  try {
+    const saved = localStorage.getItem(storageKey(id));
+    return saved === null ? fallback : saved === "open";
+  } catch {
+    return fallback;
+  }
+}
+
+export interface SettingsSectionProps {
+  /** Nom stable de la section dans l'app : il sert à retenir si elle est ouverte. */
+  id: string;
+  icon: LucideIcon;
+  title: string;
+  tint?: keyof typeof TINTS;
+  /** Valeurs essentielles, lisibles section repliée (« Sombre · Français »). */
+  summary?: ReactNode;
+  /** Ouverte tant que l'utilisateur ne l'a jamais repliée : réservé à la première section. */
+  defaultOpen?: boolean;
+  children: ReactNode;
+}
+
+export function SettingsSection({ id, icon: Icon, title, tint = "blue", summary, defaultOpen = false, children }: SettingsSectionProps) {
+  const [open, setOpen] = useState(() => savedOpen(id, defaultOpen));
+  const bodyId = useId();
+  const toggle = () => {
+    setOpen(!open);
+    try {
+      localStorage.setItem(storageKey(id), open ? "closed" : "open");
+    } catch {
+      /* stockage indisponible : l'état vaut jusqu'à la fermeture de l'écran */
+    }
+  };
+  return (
+    <section className="settings-section">
+      <h2>
+        <button type="button" className="settings-section-head" aria-expanded={open} aria-controls={open ? bodyId : undefined} onClick={toggle}>
+          <Icon size={17} strokeWidth={1.9} style={{ color: TINTS[tint] }} />
+          <span className="settings-section-title">{title}</span>
+          <span className="settings-section-summary">{open ? null : summary}</span>
+          <ChevronRight className="settings-section-chevron" size={15} strokeWidth={2} />
+        </button>
+      </h2>
+      {open && (
+        <div className="settings-section-body" id={bodyId}>
+          {children}
+        </div>
+      )}
+    </section>
+  );
+}
+
+/** Sous-titre en petites capitales, pour découper une section longue. */
+export function SettingsGroup({ title }: { title: string }) {
+  return <h3 className="settings-group">{title}</h3>;
+}
+
+/** Un réglage : nom et aide à gauche, commande à droite. */
+export function SettingRow({ label, help, children }: { label: ReactNode; help?: ReactNode; children?: ReactNode }) {
+  return (
+    <div className="setting-row">
+      <div className="setting-row-text">
+        <div>{label}</div>
+        {help && <div className="setting-row-help">{help}</div>}
+      </div>
+      {children}
+    </div>
+  );
+}
+
+export interface SwitchProps {
+  /** Nom lu par VoiceOver : le même que celui de la ligne. */
+  label: string;
+  checked: boolean;
+  disabled?: boolean;
+  onChange: (checked: boolean) => void;
+}
+
+export function Switch({ label, checked, disabled, onChange }: SwitchProps) {
+  return (
+    <button type="button" className="switch" role="switch" aria-checked={checked} aria-label={label} disabled={disabled} onClick={() => onChange(!checked)}>
+      <span />
+    </button>
+  );
+}
+
+export interface SegmentedProps<T extends string> {
+  /** Nom lu par VoiceOver : le même que celui de la ligne. */
+  label: string;
+  value: T;
+  options: readonly (readonly [value: T, label: string])[];
+  onChange: (value: T) => void;
+}
+
+/** Choix exclusif entre quelques options courtes ; au-delà de quatre, une liste déroulante. */
+export function Segmented<T extends string>({ label, value, options, onChange }: SegmentedProps<T>) {
+  return (
+    <div className="segmented" role="group" aria-label={label}>
+      {options.map(([v, text]) => (
+        <button key={v} type="button" className={v === value ? "selected" : ""} aria-pressed={v === value} onClick={() => onChange(v)}>
+          {text}
+        </button>
+      ))}
+    </div>
+  );
+}

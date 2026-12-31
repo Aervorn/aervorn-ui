@@ -63,6 +63,8 @@
   --kbd-border: light-dark(rgba(0, 0, 0, 0.1), rgba(255, 255, 255, 0.1));
   --card: light-dark(#ffffff, #232321);
   --card-border: light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.08));
+  /* Interrupteur éteint */
+  --switch-off: light-dark(#8f8e89, #5a5955);
   --chip-bg: light-dark(rgba(0, 0, 0, 0.05), rgba(255, 255, 255, 0.07));
 
   /* Ombres : très douces, l'ombre portée sert surtout à détacher les barres flottantes */
@@ -87,7 +89,7 @@
   color-scheme: dark;
 }
 
-/* Teintes des panneaux des réglages (`SettingsPanel` : bleu, violet, vert) */
+/* Teintes des icônes des sections des Réglages (`SettingsSection` : bleu, violet, vert) */
 :root {
   --settings-blue: light-dark(#1f6fd6, #4d9bff);
   --settings-purple: light-dark(#8a3fd1, #b07cf2);

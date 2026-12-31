@@ -7,8 +7,9 @@ Langage visuel commun des apps macOS Aervorn (Navloom, Nuvora, Flux, Glypho, Ves
 | Fichier | Rôle |
 | --- | --- |
 | `src/tokens.css` | Variables : couleurs `light-dark()`, tailles, rayons, ombres, polices |
-| `src/base.css` | Réinitialisation, boutons, sélecteur segmenté (`.segmented`), touches de raccourci, À propos, toast, notes de version, mises à jour |
+| `src/base.css` | Réinitialisation, boutons, sélecteur segmenté (`.segmented`), touches de raccourci, À propos, toast, notes de version, mises à jour, Réglages |
 | `src/Keys.tsx` | Raccourci dessiné en touches séparées (`⌘ ,`) |
+| `src/settings.tsx` | Réglages : `SettingsList`, `SettingsSection`, `SettingsGroup`, `SettingRow`, `Switch`, `Segmented` |
 | `src/toast.tsx` | `showToast`, `hideToast` et `<Toaster />` |
 | `src/UpdateNotes.tsx`, `src/notes.ts` | Notes de version bilingues |
 | `src/updates/` | Mises à jour : logique, textes français et anglais, `UpdateRow`, `UpdateDialog`, `UpdateSettings` |
@@ -18,7 +19,7 @@ Langage visuel commun des apps macOS Aervorn (Navloom, Nuvora, Flux, Glypho, Ves
 ## Utilisation dans une app
 
 ```json
-"dependencies": { "aervorn-ui": "github:Aervorn/aervorn-ui#v0.2.3" }
+"dependencies": { "aervorn-ui": "github:Aervorn/aervorn-ui#v0.3.0" }
 ```
 
 ```css
@@ -38,6 +39,30 @@ pnpm add -D stylelint@^16 stylelint-declaration-strict-value@^1   # npm install 
 
 - `.stylelintrc.cjs` : `module.exports = { extends: ["aervorn-ui/stylelint"] };`
 - `package.json`, dans `scripts` : `"lint:css": "stylelint \"src/**/*.css\""`
+
+## Réglages
+
+```tsx
+import { Palette } from "lucide-react";
+import { Segmented, SettingRow, SettingsGroup, SettingsList, SettingsSection, Switch, UpdateSettings } from "aervorn-ui";
+
+<SettingsList>
+  <SettingsSection id="appearance" icon={Palette} title="Apparence" summary="Sombre · Français" defaultOpen>
+    <SettingRow label="Apparence">
+      <Segmented label="Apparence" value={appearance} options={[["system", "Système"], ["light", "Clair"], ["dark", "Sombre"]]} onChange={setAppearance} />
+    </SettingRow>
+    <SettingsGroup title="Lecture" />
+    <SettingRow label="Résumer les articles" help="Avec Apple Intelligence, sur ce Mac.">
+      <Switch label="Résumer les articles" checked={on} onChange={setOn} />
+    </SettingRow>
+  </SettingsSection>
+  <UpdateSettings updater={updater} />
+</SettingsList>
+```
+
+- `id` : nom stable, unique dans l'app. L'état ouvert ou replié est retenu dans `localStorage` (`settings-section:<id>`) ; `updates` est pris par `UpdateSettings`.
+- `tint` : `blue` (par défaut), `purple` ou `green`.
+- Commandes possibles dans une ligne : `Segmented`, `Switch`, un `<select>` ou un `.button`.
 
 ## Mises à jour
 
@@ -73,7 +98,7 @@ Puis, dans l'interface :
 | Au lancement, une fois les réglages lus | `useEffect(() => updater.start(), [])` |
 | Pied de la barre latérale, sous Réglages | `<UpdateRow updater={updater} />` |
 | Racine de l'app | `<UpdateDialog updater={updater} />` et `<Toaster />` |
-| Réglages, bas de la colonne la plus courte | `<UpdateSettings updater={updater} />` |
+| Réglages, dernière section de `SettingsList` | `<UpdateSettings updater={updater} />` |
 | Menu « Rechercher les mises à jour… » | `updater.check("request")` |
 
 Ces composants se redessinent avec leur parent : il doit suivre la langue (`useTranslation`).

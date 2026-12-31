@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { RefreshCw } from "lucide-react";
+import { SettingRow, SettingsSection, Switch } from "../settings";
 import { UpdateNotes } from "../UpdateNotes";
 import { updateLang } from "./texts";
 import { isBusy, progressLabel, useUpdater, type Updater } from "./updater";
@@ -82,24 +83,15 @@ export function UpdateSettings({ updater }: { updater: Updater }) {
   const label = progressLabel(state, updater) ?? (found ? t.show : phase === "checking" ? t.checking : t.checkNow);
   const busy = isBusy(state) || (phase === "checking" && !found);
   return (
-    <section className="updates-panel">
-      <h2>
-        <RefreshCw size={17} strokeWidth={1.9} /> {t.rest}
-      </h2>
-      <div className="updates-group">
-        <div className="updates-line">
-          <span>{t.installed(current)}</span>
-          <button type="button" className={`button${found && !busy ? " primary" : ""}`} disabled={!enabled || busy} onClick={() => void (installed ? updater.install() : updater.check("request"))}>
-            {label}
-          </button>
-        </div>
-        <label className="updates-toggle">
-          <input type="checkbox" checked={auto} disabled={!enabled} onChange={(e) => updater.setAuto(e.target.checked)} />
-          <span>{t.auto}</span>
-        </label>
-        <span className="updates-last muted">{date ? t.lastCheck(date) : t.neverChecked}</span>
-        <p className="updates-help">{enabled ? t.help(updater.name) : t.disabled}</p>
-      </div>
-    </section>
+    <SettingsSection id="updates" icon={RefreshCw} title={t.rest} tint="green" summary={progressLabel(state, updater) ?? (found ? t.availableRow(found.version) : t.installed(current))}>
+      <SettingRow label={t.installed(current)} help={date ? t.lastCheck(date) : t.neverChecked}>
+        <button type="button" className={`button${found && !busy ? " primary" : ""}`} disabled={!enabled || busy} onClick={() => void (installed ? updater.install() : updater.check("request"))}>
+          {label}
+        </button>
+      </SettingRow>
+      <SettingRow label={t.auto} help={enabled ? t.help(updater.name) : t.disabled}>
+        <Switch label={t.auto} checked={auto} disabled={!enabled} onChange={(on) => updater.setAuto(on)} />
+      </SettingRow>
+    </SettingsSection>
   );
 }
