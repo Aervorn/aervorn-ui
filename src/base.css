@@ -537,6 +537,66 @@ button.updates-row.available:not(:disabled):hover {
   color: inherit;
 }
 
+.setting-row select.wide {
+  width: 340px;
+}
+
+.setting-row select:disabled {
+  opacity: 0.5;
+}
+
+.setting-row input:is(:not([type]), [type="text"], [type="number"], [type="url"], [type="password"]) {
+  width: 190px;
+  min-width: 0;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--separator);
+  border-radius: var(--radius-m);
+  outline: 0;
+  background: var(--bg);
+  font: inherit;
+  color: inherit;
+}
+
+.setting-row input:is(:not([type]), [type="text"], [type="number"], [type="url"], [type="password"]):focus {
+  border-color: var(--accent);
+}
+
+.settings-checklist {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 0;
+  border-top: 1px solid var(--separator);
+}
+
+.settings-group + .settings-checklist {
+  border-top: 0;
+}
+
+.settings-checklist-items {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 160px;
+  padding: 8px 10px;
+  overflow-y: auto;
+  border: 1px solid var(--separator);
+  border-radius: var(--radius-m);
+  background: var(--chip-bg);
+}
+
+.settings-checklist-items label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.settings-checklist-items input {
+  margin: 0;
+  accent-color: var(--accent);
+}
+
 .switch {
   flex: none;
   width: 36px;

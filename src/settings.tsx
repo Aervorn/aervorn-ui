@@ -123,3 +123,63 @@ export function Segmented<T extends string | number>({ label, value, options, on
     </div>
   );
 }
+
+export interface SelectProps<T extends string | number> {
+  /** Nom lu par VoiceOver : le même que celui de la ligne. */
+  label: string;
+  value: T;
+  /** Doit contenir `value` : sinon la liste montre un autre choix que le réglage actuel. */
+  options: readonly (readonly [value: T, label: string])[];
+  disabled?: boolean;
+  /** Pour des choix longs (« 31 déc. 2026, 18:30 · nom du Mac »). */
+  wide?: boolean;
+  onChange: (value: T) => void;
+}
+
+/** Liste déroulante de macOS, à placer dans un `SettingRow`. */
+export function Select<T extends string | number>({ label, value, options, disabled, wide, onChange }: SelectProps<T>) {
+  return (
+    <select
+      className={wide ? "wide" : undefined}
+      aria-label={label}
+      value={String(value)}
+      disabled={disabled}
+      onChange={(e) => {
+        // Un <select> ne renvoie que du texte : on retrouve la valeur d'origine (un nombre reste un nombre)
+        const picked = options.find(([v]) => String(v) === e.target.value);
+        if (picked) onChange(picked[0]);
+      }}
+    >
+      {options.map(([v, text]) => (
+        <option key={v} value={String(v)}>
+          {text}
+        </option>
+      ))}
+    </select>
+  );
+}
+
+export interface ChecklistProps<T extends string | number> {
+  label: string;
+  /** Éléments cochés. */
+  value: readonly T[];
+  options: readonly (readonly [value: T, label: string])[];
+  onChange: (value: T[]) => void;
+}
+
+/** Choix de plusieurs éléments dans une liste : sur toute la largeur, entre deux lignes de réglage. */
+export function Checklist<T extends string | number>({ label, value, options, onChange }: ChecklistProps<T>) {
+  return (
+    <div className="settings-checklist" role="group" aria-label={label}>
+      <span>{label}</span>
+      <div className="settings-checklist-items">
+        {options.map(([v, text]) => (
+          <label key={v}>
+            <input type="checkbox" checked={value.includes(v)} onChange={(e) => onChange(e.target.checked ? [...value, v] : value.filter((x) => x !== v))} />
+            {text}
+          </label>
+        ))}
+      </div>
+    </div>
+  );
+}
