@@ -19,7 +19,7 @@ Langage visuel commun des apps macOS Aervorn (Navloom, Nuvora, Flux, Glypho, Ves
 ## Utilisation dans une app
 
 ```json
-"dependencies": { "aervorn-ui": "github:Aervorn/aervorn-ui#v0.3.0" }
+"dependencies": { "aervorn-ui": "github:Aervorn/aervorn-ui#v0.3.1" }
 ```
 
 ```css
@@ -61,6 +61,7 @@ import { Segmented, SettingRow, SettingsGroup, SettingsList, SettingsSection, Sw
 ```
 
 - `id` : nom stable, unique dans l'app. L'état ouvert ou replié est retenu dans `localStorage` (`settings-section:<id>`) ; `updates` est pris par `UpdateSettings`.
+- `reveal` : déplie la section et la fait défiler à l'écran, pour un menu qui mène droit à elle (« Filtres… »). À `true` seulement dans ce cas, pas à l'ouverture normale des réglages.
 - `tint` : `blue` (par défaut), `purple` ou `green`.
 - Commandes possibles dans une ligne : `Segmented`, `Switch`, un `<select>` ou un `.button`.
 

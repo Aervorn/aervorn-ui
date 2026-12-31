@@ -1,4 +1,4 @@
-import { useId, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { ChevronRight, type LucideIcon } from "lucide-react";
 
 /** Écran des Réglages : une seule colonne centrée de sections dépliables. */
@@ -28,12 +28,20 @@ export interface SettingsSectionProps {
   summary?: ReactNode;
   /** Ouverte tant que l'utilisateur ne l'a jamais repliée : réservé à la première section. */
   defaultOpen?: boolean;
+  /** Déplie la section et la fait défiler à l'écran : pour un menu qui mène droit à elle. */
+  reveal?: boolean;
   children: ReactNode;
 }
 
-export function SettingsSection({ id, icon: Icon, title, tint = "blue", summary, defaultOpen = false, children }: SettingsSectionProps) {
-  const [open, setOpen] = useState(() => savedOpen(id, defaultOpen));
+export function SettingsSection({ id, icon: Icon, title, tint = "blue", summary, defaultOpen = false, reveal = false, children }: SettingsSectionProps) {
+  const [open, setOpen] = useState(() => reveal || savedOpen(id, defaultOpen));
+  const section = useRef<HTMLElement>(null);
   const bodyId = useId();
+  useEffect(() => {
+    if (!reveal) return;
+    setOpen(true);
+    section.current?.scrollIntoView({ block: "start" });
+  }, [reveal]);
   const toggle = () => {
     setOpen(!open);
     try {
@@ -43,7 +51,7 @@ export function SettingsSection({ id, icon: Icon, title, tint = "blue", summary,
     }
   };
   return (
-    <section className="settings-section">
+    <section className="settings-section" ref={section}>
       <h2>
         <button type="button" className="settings-section-head" aria-expanded={open} aria-controls={open ? bodyId : undefined} onClick={toggle}>
           <Icon size={17} strokeWidth={1.9} style={{ color: TINTS[tint] }} />
@@ -95,7 +103,7 @@ export function Switch({ label, checked, disabled, onChange }: SwitchProps) {
   );
 }
 
-export interface SegmentedProps<T extends string> {
+export interface SegmentedProps<T extends string | number> {
   /** Nom lu par VoiceOver : le même que celui de la ligne. */
   label: string;
   value: T;
@@ -104,7 +112,7 @@ export interface SegmentedProps<T extends string> {
 }
 
 /** Choix exclusif entre quelques options courtes ; au-delà de quatre, une liste déroulante. */
-export function Segmented<T extends string>({ label, value, options, onChange }: SegmentedProps<T>) {
+export function Segmented<T extends string | number>({ label, value, options, onChange }: SegmentedProps<T>) {
   return (
     <div className="segmented" role="group" aria-label={label}>
       {options.map(([v, text]) => (
