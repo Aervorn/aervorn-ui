@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 
-/** Un menu passe avant une boîte de dialogue, qui passe avant un écran, même s'ils s'ouvrent ensemble. */
-const LEVELS = { screen: 0, dialog: 1, menu: 2 };
+/** Du dessous vers le dessus, comme l'ordre d'affichage (`--z-…`), quel que soit l'ordre d'ouverture. */
+const LEVELS = { screen: 0, dialog: 1, update: 2, progress: 3, menu: 4 };
 export type EscapeLevel = keyof typeof LEVELS;
 
 interface Layer {
@@ -24,7 +24,7 @@ function onKeyDown(e: KeyboardEvent) {
   if (!e.repeat) top.close();
 }
 
-/** Échap ferme seulement ce qui est au-dessus. Déjà compris dans `Backdrop` et `SettingsPage` ; à utiliser pour un menu,
+/** Échap ferme seulement ce qui est au-dessus. Déjà compris dans `Backdrop`, `SettingsPage` et `UpdateDialog` ; à utiliser pour un menu,
  *  un aperçu, un formulaire… `null` ou `false` : rien à fermer pour l'instant. */
 export function useEscape(onClose: (() => void) | null | false | undefined, level: EscapeLevel = "dialog") {
   const latest = useRef(onClose);

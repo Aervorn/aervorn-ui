@@ -96,16 +96,22 @@ describe("Échap", () => {
     expect(app).toHaveBeenCalledTimes(1);
   });
 
-  it("ferme la fenêtre de mise à jour avant la boîte qui est dessous", async () => {
+  it("ferme la fenêtre de mise à jour avant la boîte qui est dessous, mais pas derrière une progression", async () => {
     const box = vi.fn();
     const updater = createUpdater({
       name: "Glypho", version: async () => "1.0.0", identifier: async () => "io.github.aervorn.glypho", dev: false, language: () => "fr", notify: () => undefined,
       backend: { check: async () => ({ version: "1.1.0", notes: "" }), install: async () => undefined, relaunch: async () => undefined },
     });
     const stop = updater.start();
-    render(<><UpdateDialog updater={updater} /><Backdrop onClose={box}>1</Backdrop></>);
+    const Progress = () => (useEscape(() => undefined, "progress"), null);
+    const layers = (busy: boolean) => <>{busy && <Progress />}<UpdateDialog updater={updater} /><Backdrop onClose={box}>1</Backdrop></>;
+    render(layers(true));
     await act(async () => updater.check("request"));
     expect(updater.getState().dialogOpen).toBe(true);
+    // Une progression bloquante retient la touche
+    escape();
+    expect(updater.getState().dialogOpen).toBe(true);
+    render(layers(false));
     escape();
     expect(updater.getState().dialogOpen).toBe(false);
     expect(box).not.toHaveBeenCalled();

@@ -1,5 +1,5 @@
-import { useEffect } from "react";
 import { RefreshCw } from "lucide-react";
+import { useEscape } from "../escape";
 import { SettingRow, SettingsSection, Switch } from "../settings";
 import { UpdateNotes } from "../UpdateNotes";
 import { updateLang } from "./texts";
@@ -39,18 +39,7 @@ export function UpdateDialog({ updater }: { updater: Updater }) {
   const { found, current, installed, dialogOpen } = useUpdater(updater);
   const open = dialogOpen && !!found;
 
-  useEffect(() => {
-    if (!open) return;
-    // En capture : Échap ferme cette fenêtre, pas aussi les Réglages derrière
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
-      e.preventDefault();
-      e.stopImmediatePropagation();
-      updater.closeDialog();
-    };
-    window.addEventListener("keydown", onKey, true);
-    return () => window.removeEventListener("keydown", onKey, true);
-  }, [open, updater]);
+  useEscape(open && updater.closeDialog, "update");
 
   if (!dialogOpen || !found) return null;
   const t = updater.texts();

@@ -22,7 +22,7 @@ Langage visuel commun des apps macOS Aervorn (Navloom, Nuvora, Flux, Glypho, Ves
 ## Utilisation dans une app
 
 ```json
-"dependencies": { "aervorn-ui": "github:Aervorn/aervorn-ui#v0.3.6" }
+"dependencies": { "aervorn-ui": "github:Aervorn/aervorn-ui#v0.3.7" }
 ```
 
 ```css
@@ -89,6 +89,8 @@ import { Segmented, SettingRow, SettingsGroup, SettingsPage, SettingsSection, Sw
 Échap ferme seulement ce qui est au-dessus, même si cela refuse de se fermer. `Backdrop`, `SettingsPage` et `UpdateDialog` s'en occupent : une app n'ajoute aucun écouteur pour eux.
 
 - Menu, aperçu, formulaire ouvert dans un écran : `useEscape(onClose)`, ou `useEscape(onClose, "menu")` pour un menu. Fermé : `useEscape(open && close)`.
+- Progression qui bloque l'app : `useEscape(() => undefined, "progress")`. Échap ne ferme alors ni elle, ni ce qui est derrière, fenêtre de mise à jour comprise.
+- Niveaux, du dessous vers le dessus : `screen`, `dialog` (par défaut), `update` (réservé à `UpdateDialog`), `progress`, `menu`.
 - Champ qui se sert d'Échap (renommer, enregistrer un raccourci, vider une recherche) : `e.preventDefault()` dans son `onKeyDown`, sinon la touche ferme aussi ce qui l'entoure.
 - Un écouteur d'Échap posé sur `window` ne reçoit la touche que si rien n'est ouvert.
 

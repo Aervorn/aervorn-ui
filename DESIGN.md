@@ -40,7 +40,7 @@ Une app nouvelle part du dépôt modèle `Aervorn/aervorn-app-template`. Une app
 - Confirmation brève (« Copié », « Sauvegarde faite ») : toast (`showToast`), en bas au centre.
 - Boîte de dialogue : seulement pour confirmer une suppression ou proposer une mise à jour.
 - Un clic à côté d'une boîte de dialogue la ferme, à l'appui et sur le fond seulement : utiliser `Backdrop`. Avec `onClick`, sélectionner le texte d'un champ et relâcher hors de la boîte la fermerait.
-- **Échap** ferme seulement ce qui est au-dessus : menu, puis boîte, puis écran. Une boîte qui ne peut pas se fermer garde la touche pour elle.
+- **Échap** ferme seulement ce qui est au-dessus : menu, puis fenêtre de mise à jour, puis boîte, puis écran. Une progression qui bloque l'app retient la touche. Une boîte qui ne peut pas se fermer garde la touche pour elle.
 - Jamais de `String(e)` affiché tel quel : passer par `errorText`.
 
 **Fenêtre À propos** : 380 px, titre de 26 px, bloc « Tes données restent sur ton Mac » avec un texte **exact** sur ce que l'app envoie (ou non) sur Internet, crédits, lien vers le code source. Ce texte cite **GitHub**, contacté pour les mises à jour, et chaque autre service contacté ; il change en même temps que l'app.
