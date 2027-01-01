@@ -42,6 +42,7 @@ Une app nouvelle part du dépôt modèle `Aervorn/aervorn-app-template`. Une app
 - Boîte de dialogue : seulement pour confirmer une suppression ou proposer une mise à jour.
 - Un clic à côté d'une boîte de dialogue la ferme, à l'appui et sur le fond seulement : utiliser `Dialog`, ou `Backdrop` pour ce qui n'a pas de cadre (aperçu, palette). Avec `onClick`, sélectionner le texte d'un champ et relâcher hors de la boîte la fermerait.
 - Tant qu'une boîte est ouverte, ce qui est derrière ne répond plus (Tab compris). Un raccourci, le menu de macOS, un collage ou un dépôt de fichiers n'agit pas derrière elle : vérifier `dialogShown()`.
+- **Saisie non enregistrée** : Échap ou un clic à côté demande « Abandonner la saisie ? » (`dirty` de `Dialog`) ; « Annuler » ferme sans demander.
 - **Échap** ferme seulement ce qui est au-dessus : menu, puis fenêtre de mise à jour, puis boîte, puis écran. Une progression qui bloque l'app retient la touche, et ce qui est derrière ne répond plus, ni au clavier ni au clic. Une boîte qui ne peut pas se fermer garde la touche pour elle.
 - Jamais de `String(e)` affiché tel quel : passer par `errorText`.
 
@@ -66,7 +67,7 @@ Une app nouvelle part du dépôt modèle `Aervorn/aervorn-app-template`. Une app
 
   Si deux sections d'une app tombent sur la même couleur, la moins importante prend une couleur libre.
 - **Une ligne par réglage** : nom à gauche, commande à droite. Aide facultative sous le nom, en une phrase courte ; elle dit ce que le nom ne dit pas déjà. Une section longue se découpe avec `SettingsGroup`.
-- **Oui ou non** : un interrupteur (`Switch`), pas une case à cocher ; les cases restent pour cocher plusieurs éléments d'une liste (`Checklist`). **Deux à quatre choix courts** : `Segmented`. **Au-delà** : une liste déroulante (`Select`), pas une grille de cartes ni une longue liste. **Petit nombre entier** : `NumberField`.
+- **Oui ou non** : un interrupteur (`Switch`), pas une case à cocher ; les cases restent pour cocher plusieurs éléments d'une liste (`Checklist`). **Deux à quatre choix courts** : `Segmented`. **Au-delà** : une liste déroulante (`Select`), pas une grille de cartes ni une longue liste. **Petit nombre entier** : `NumberField`. **Plusieurs champs enregistrés ensemble** : `SettingsForm`.
 - **À signaler** : ce qui demande une action se voit dans le résumé et dans l'aide. Orange (`.warning-text`) si quelque chose manque ou reste à régler ; rouge (`.error-text`) si une opération a échoué ou si macOS a refusé l'accès.
 - **État en lecture seule** (« Installé », « Inactive ») : `StatusPill`, à droite de la ligne.
 - **Suppressions définitives** : une section à part (`danger`), juste avant « Mises à jour ». Toujours une confirmation.
@@ -76,7 +77,7 @@ Choix de la police : liste des polices installées + une phrase d'exemple dessou
 
 **Emoji affiché seul** (icône d'un dossier, d'un canvas, d'une étiquette) : `font-family: var(--font-system)`, qui reste la police de macOS quel que soit le choix de l'utilisateur. Jamais « Apple Color Emoji », ni `--font-ui` ou `--font-canvas` : certains emoji figent alors l'app 0,5 à 1 seconde chacun (constaté dans Nuvora).
 
-**Boutons** : 28 px de haut, 12 px de marge latérale, variantes `.button`, `.primary`, `.danger`, `.plain`. Action légère à côté d'un texte (« Activer », « Actualiser ») : `.link-button`. **Menus contextuels** : 210 px de large, 4 px de marge intérieure.
+**Boutons** : 28 px de haut, 12 px de marge latérale, variantes `.button`, `.primary`, `.danger`, `.plain`. Action légère à côté d'un texte (« Activer », « Actualiser ») : `.link-button`. **Clic droit** : jamais le menu de la page web (Recharger, Inspecter…). Le menu de l'app s'il y en a un, sinon les seules commandes de texte (Couper, Copier, Coller, Tout sélectionner) dans un champ ou sur du texte sélectionné, et rien ailleurs : `setupUi`. **Menus contextuels** propres à l'app : 210 px de large, 4 px de marge intérieure.
 
 **Glisser de fichiers** : `DropZone`, à 6 px du bord, pointillés de 2 px à la couleur du thème. Le fond est presque opaque seulement s'il y a un texte.
 

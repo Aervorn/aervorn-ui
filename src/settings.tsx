@@ -150,6 +150,45 @@ export function SettingRow({ label, help, children }: { label: ReactNode; help?:
   );
 }
 
+export interface SettingsFormProps {
+  /** Entrée ou le bouton ; la page n'est jamais rechargée. */
+  onSubmit: () => void;
+  /** Les boutons, au bout des champs : `<button className="button">Enregistrer</button>`. */
+  action: ReactNode;
+  help?: ReactNode;
+  /** Des `SettingsField`. */
+  children: ReactNode;
+}
+
+/** Plusieurs champs enregistrés ensemble, côte à côte. Un seul champ : un `SettingRow` dans un `<form>`. */
+export function SettingsForm({ onSubmit, action, help, children }: SettingsFormProps) {
+  return (
+    <form
+      className="settings-form"
+      onSubmit={(e) => {
+        e.preventDefault();
+        onSubmit();
+      }}
+    >
+      <div className="settings-form-fields">
+        {children}
+        {action}
+      </div>
+      {help && <div className="setting-row-help">{help}</div>}
+    </form>
+  );
+}
+
+/** Un champ de `SettingsForm`, sous son nom. `width` : en pixels, pour un champ court ; les autres se partagent la place. */
+export function SettingsField({ label, width, children }: { label: string; width?: number; children: ReactNode }) {
+  return (
+    <label className="settings-field" style={width === undefined ? undefined : { flex: "none", width }}>
+      <span>{label}</span>
+      {children}
+    </label>
+  );
+}
+
 export interface SwitchProps {
   /** Nom lu par VoiceOver : le même que celui de la ligne. */
   label: string;

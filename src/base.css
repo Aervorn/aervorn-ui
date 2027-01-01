@@ -228,7 +228,7 @@ textarea {
   margin-left: 8px;
 }
 
-/* Fond d'une boîte de dialogue (`Backdrop`) ; la boîte elle-même, `.dialog`, reste celle de l'app */
+/* Fond d'une boîte de dialogue (`Backdrop`) */
 .backdrop {
   position: fixed;
   inset: 0;
@@ -240,7 +240,29 @@ textarea {
   outline: 0;
 }
 
-/* Fenêtre À propos : même gabarit dans toutes les apps (380 px) ; la classe `.dialog` reste celle de l'app */
+/* Cadre d'une boîte (`Dialog`) : une base, que l'app peut changer dans son propre CSS */
+.dialog {
+  width: 440px;
+  max-width: calc(100vw - 32px);
+  padding: 20px;
+  border-radius: var(--radius-card);
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow-menu);
+}
+
+.dialog h3 {
+  margin: 0 0 8px;
+  font-size: var(--text-l);
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+/* Fenêtre À propos : même gabarit dans toutes les apps (380 px) */
 .dialog.about-dialog {
   width: 380px;
   max-height: calc(100vh - 40px);
@@ -718,7 +740,10 @@ button.updates-row.available:not(:disabled):hover {
   border-top: 1px solid var(--separator);
 }
 
-.settings-group + .setting-row {
+/* Première ligne d'un groupe, même dans un formulaire ou un bloc */
+.settings-group + .setting-row,
+.settings-group + :is(form, div) > .setting-row:first-child,
+.settings-group + .settings-form {
   border-top: 0;
 }
 
@@ -736,7 +761,7 @@ button.updates-row.available:not(:disabled):hover {
   color: var(--text-secondary);
 }
 
-.setting-row select {
+:is(.setting-row, .settings-field) select {
   flex: none;
   width: 190px;
   height: 28px;
@@ -752,11 +777,11 @@ button.updates-row.available:not(:disabled):hover {
   width: 340px;
 }
 
-.setting-row select:disabled {
+:is(.setting-row, .settings-field) select:disabled {
   opacity: 0.5;
 }
 
-.setting-row input:is(:not([type]), [type="text"], [type="number"], [type="url"], [type="password"]) {
+:is(.setting-row, .settings-field) input:is(:not([type]), [type="text"], [type="number"], [type="url"], [type="password"], [type="date"]) {
   width: 190px;
   min-width: 0;
   height: 28px;
@@ -769,7 +794,7 @@ button.updates-row.available:not(:disabled):hover {
   color: inherit;
 }
 
-.setting-row input:is(:not([type]), [type="text"], [type="number"], [type="url"], [type="password"]):focus {
+:is(.setting-row, .settings-field) input:is(:not([type]), [type="text"], [type="number"], [type="url"], [type="password"], [type="date"]):focus {
   border-color: var(--accent);
 }
 
@@ -780,8 +805,40 @@ button.updates-row.available:not(:disabled):hover {
   font-variant-numeric: tabular-nums;
 }
 
-.setting-row input:disabled {
+:is(.setting-row, .settings-field) input:disabled {
   opacity: 0.5;
+}
+
+.settings-form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 0 12px;
+  border-top: 1px solid var(--separator);
+}
+
+.settings-form-fields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.settings-field {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 110px;
+}
+
+.settings-field > span {
+  font-size: var(--text-s);
+  color: var(--text-secondary);
+}
+
+.settings-form .settings-field > :is(input, select) {
+  width: 100%;
 }
 
 .settings-checklist {

@@ -99,7 +99,9 @@ function refresh(previous?: Element | null) {
     const { box, main, focused } = top;
     const back = [previous, focused].find((el) => el instanceof HTMLElement && box.contains(el)) as HTMLElement | undefined;
     top.focused = null;
-    if (alone && !box.contains(document.activeElement)) (main ?? back ?? box).focus({ preventScroll: true });
+    const now = document.activeElement;
+    // `box` elle-même : posé par défaut, avant de savoir à quoi rendre le clavier
+    if (alone && (!box.contains(now) || (now === box && back))) (main ?? back ?? box).focus({ preventScroll: true });
     else if (!alone && back && document.activeElement === document.body) back.focus({ preventScroll: true });
   }
   observe();

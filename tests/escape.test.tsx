@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Backdrop } from "../src/Backdrop";
 import { dialogShown, useEscape } from "../src/escape";
 import { NumberField, Segmented, SettingsPage } from "../src/settings";
-import { Banner, createUpdater, Dialog, showToast, Toaster, UpdateDialog } from "../src";
+import { Banner, createUpdater, hasDraft, SettingsField, SettingsForm, setupUi, useDirty, Dialog, showToast, Toaster, UpdateDialog } from "../src";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 let root: Root;
@@ -438,4 +438,100 @@ it("erreur des réglages : croix facultative", () => {
   render(<SettingsPage title="Réglages" done="Terminé" onClose={() => undefined} error="Échec" errorClose={{ label: "Fermer", onClose: close }}>{null}</SettingsPage>);
   act(() => host.querySelector<HTMLButtonElement>("button[aria-label=Fermer]")!.click());
   expect(close).toHaveBeenCalledTimes(1);
+});
+
+describe("saisie en cours", () => {
+  const Form = ({ text, onClose }: { text: string; onClose: () => void }) => (
+    <Dialog label="Vente" dirty={useDirty([text])} onClose={onClose}><input id="amount" autoFocus /><button id="cancel" onClick={onClose}>Annuler</button></Dialog>
+  );
+  const confirm = () => host.querySelectorAll("[role=dialog]")[1];
+  const click = (el: Element) => act(() => (el as HTMLElement).click());
+
+  it("Échap demande avant d'abandonner, et rend le clavier au champ si on continue", async () => {
+    const close = vi.fn();
+    await settle(<Form text="" onClose={close} />);
+    expect(hasDraft()).toBe(false);
+    await settle(<Form text="12" onClose={close} />);
+    expect(hasDraft()).toBe(true);
+    escape();
+    expect(confirm().querySelector("h3")!.textContent).toBe("Abandonner la saisie ?");
+    // Échap dans la question : on continue la saisie
+    escape();
+    await act(async () => undefined);
+    expect([confirm(), close.mock.calls.length, document.activeElement?.id]).toEqual([undefined, 0, "amount"]);
+    escape();
+    click(confirm().querySelector(".danger")!);
+    expect(close).toHaveBeenCalledTimes(1);
+    await settle(null);
+    expect(hasDraft()).toBe(false);
+  });
+
+  it("ferme sans demander si rien n'a changé, ou si la valeur d'origine est revenue", async () => {
+    const close = vi.fn();
+    await settle(<Form text="1" onClose={close} />);
+    await settle(<Form text="12" onClose={close} />);
+    await settle(<Form text="1" onClose={close} />);
+    escape();
+    expect(close).toHaveBeenCalledTimes(1);
+  });
+});
+
+it("SettingsForm : envoi sans recharger la page, champ nommé", () => {
+  const send = vi.fn();
+  render(<SettingsForm onSubmit={send} action={<button>Enregistrer</button>}><SettingsField label="Symbole"><input /></SettingsField></SettingsForm>);
+  const event = new Event("submit", { bubbles: true, cancelable: true });
+  act(() => void host.querySelector("form")!.dispatchEvent(event));
+  expect([send.mock.calls.length, event.defaultPrevented]).toEqual([1, true]);
+  expect(host.querySelector("input")!.labels![0].textContent).toBe("Symbole");
+});
+
+describe("clic droit", () => {
+  let shown: string[] | null = null;
+  let language = "fr";
+  setupUi({
+    language: () => language,
+    menu: {
+      Menu: { new: async ({ items }) => ({ popup: async () => void (shown = items) }) },
+      PredefinedMenuItem: { new: async ({ item, text }) => text ?? item },
+    },
+  });
+  const rightClick = async (selector: string) => {
+    shown = null;
+    const event = new MouseEvent("contextmenu", { bubbles: true, cancelable: true, clientX: 5, clientY: 5 });
+    await act(async () => void host.querySelector(selector)!.dispatchEvent(event));
+    await act(async () => new Promise((resolve) => setTimeout(resolve)));
+    expect(event.defaultPrevented).toBe(true);
+    return shown;
+  };
+
+  it("seulement les commandes de texte, selon l'endroit", async () => {
+    render(<><p>Texte</p><input id="text" /><textarea /><input id="secret" type="password" /><input id="ro" readOnly /><input id="box" type="checkbox" /></>);
+    const field = ["Couper", "Copier", "Coller", "Separator", "Tout sélectionner"];
+    expect(await rightClick("p")).toBeNull();
+    expect(await rightClick("#text")).toEqual(field);
+    expect(await rightClick("textarea")).toEqual(field);
+    expect(await rightClick("#secret")).toEqual(["Coller", "Separator", "Tout sélectionner"]);
+    expect(await rightClick("#ro")).toEqual(["Copier", "Separator", "Tout sélectionner"]);
+    expect(await rightClick("#box")).toBeNull();
+    language = "en";
+    expect(await rightClick("#text")).toEqual(["Cut", "Copy", "Paste", "Separator", "Select All"]);
+    language = "fr";
+  });
+
+  it("« Copier » seulement sur le texte sélectionné", async () => {
+    render(<p>Texte</p>);
+    const rect = { left: 0, right: 10, top: 0, bottom: 10 };
+    const range = { getClientRects: () => [rect] };
+    const spy = vi.spyOn(window, "getSelection").mockReturnValue({ isCollapsed: false, rangeCount: 1, getRangeAt: () => range } as unknown as Selection);
+    expect(await rightClick("p")).toEqual(["Copier"]);
+    rect.left = 50;
+    rect.right = 60;
+    expect(await rightClick("p")).toBeNull();
+    spy.mockRestore();
+  });
+
+  it("le menu de l'app passe avant", async () => {
+    render(<div onContextMenu={(e) => e.preventDefault()}><input /></div>);
+    expect(await rightClick("input")).toBeNull();
+  });
 });

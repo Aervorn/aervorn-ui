@@ -9,7 +9,9 @@ Langage visuel commun des apps macOS Aervorn (Navloom, Nuvora, Flux, Glypho, Ves
 | `src/tokens.css` | Variables : couleurs `light-dark()`, tailles, rayons, ombres, polices |
 | `src/base.css` | Réinitialisation, boutons, sélecteur segmenté (`.segmented`), touches de raccourci, À propos, toast, notes de version, mises à jour, Réglages |
 | `src/Keys.tsx` | Raccourci dessiné en touches séparées (`⌘ ,`) |
-| `src/settings.tsx` | Réglages : `SettingsPage`, `SettingsList`, `SettingsSection`, `SettingsGroup`, `SettingRow`, `Switch`, `Segmented`, `Select`, `NumberField`, `Checklist`, `StatusPill` |
+| `src/settings.tsx` | Réglages : `SettingsPage`, `SettingsList`, `SettingsSection`, `SettingsGroup`, `SettingRow`, `SettingsForm`, `SettingsField`, `Switch`, `Segmented`, `Select`, `NumberField`, `Checklist`, `StatusPill` |
+| `src/setup.ts`, `src/contextMenu.ts` | `setupUi` : langue des textes communs, menu du clic droit |
+| `src/drafts.ts` | Saisie en cours : `useDirty`, `useDraft`, `hasDraft` |
 | `src/Dialog.tsx` | Boîte de dialogue : cadre, nom pour VoiceOver, verrouillage |
 | `src/Banner.tsx` | Bandeau d'erreur ou d'avertissement dans un écran ou une boîte |
 | `src/Backdrop.tsx` | Fond d'une boîte de dialogue, fermée par un clic à côté ou par Échap ; ce qui est derrière ne répond plus |
@@ -24,12 +26,12 @@ Langage visuel commun des apps macOS Aervorn (Navloom, Nuvora, Flux, Glypho, Ves
 ## Utilisation dans une app
 
 ```json
-"dependencies": { "aervorn-ui": "github:Aervorn/aervorn-ui#v0.3.14" }
+"dependencies": { "aervorn-ui": "github:Aervorn/aervorn-ui#v0.3.15" }
 ```
 
 Changer de version :
 - **pnpm** : changer le numéro dans `package.json`, puis `pnpm install`.
-- **npm** : `npm install "aervorn-ui@github:Aervorn/aervorn-ui#v0.3.14"`. Changer seulement `package.json` peut garder l'ancienne version, retenue dans `package-lock.json`.
+- **npm** : `npm install "aervorn-ui@github:Aervorn/aervorn-ui#v0.3.15"`. Changer seulement `package.json` peut garder l'ancienne version, retenue dans `package-lock.json`.
 
 Vérifier ensuite la version installée : `grep '"version"' node_modules/aervorn-ui/package.json`.
 
@@ -41,6 +43,17 @@ Vérifier ensuite la version installée : `grep '"version"' node_modules/aervorn
 ```ts
 import { Keys, Toaster, showToast, errorText, UpdateNotes } from "aervorn-ui";
 ```
+
+Au démarrage, une fois par fenêtre, dans `src/main.tsx` avant le premier rendu :
+
+```ts
+import { Menu, PredefinedMenuItem } from "@tauri-apps/api/menu";
+import { setupUi } from "aervorn-ui";
+
+setupUi({ language: () => i18n.language, menu: { Menu, PredefinedMenuItem } });
+```
+
+`setupUi` donne la langue aux textes communs (« Abandonner la saisie ? », menu du clic droit) et installe ce menu, voir « Clic droit ».
 
 Stylelint, à installer dans l'app (`aervorn-ui` ne fournit que la règle) :
 
@@ -79,6 +92,16 @@ import { Segmented, SettingRow, SettingsGroup, SettingsPage, SettingsSection, Sw
 - Commandes possibles dans une ligne : `Segmented`, `Switch`, `Select`, `NumberField`, un champ de texte (`<input>`) ou un `.button`. Les quatre premières acceptent `disabled`. Hors d'une ligne (panneau, fenêtre), `<Segmented fill>` prend toute la largeur ; un libellé trop long y prend la place qu'il lui faut. `compact` réduit le texte à 12 px, pour un panneau étroit ou une barre de filtres.
 - `Segmented` avec des icônes : `options={[["grid", "Mosaïque", LayoutGrid], ["list", "Liste", Rows3]]}`. Seule l'icône s'affiche ; le libellé devient son infobulle et son nom pour VoiceOver.
 - `<NumberField label="…" value={keep} min={1} max={100} onChange={setKeep} />` : petit nombre entier (64 px). Le champ peut être vidé avant de retaper ; `onChange` ne reçoit que des entiers entre `min` et `max`, à chaque frappe valable (`5` puis `50`). Une action lourde ne doit donc pas partir directement de là.
+- Plusieurs champs enregistrés ensemble : `SettingsForm`, directement dans la section.
+
+  ```tsx
+  <SettingsForm onSubmit={save} action={<button className="button" disabled={!dirty}>Enregistrer</button>} help="Le symbole sert à lire le cours.">
+    <SettingsField label="Symbole" width={110}><input value={symbol} onChange={…} /></SettingsField>
+    <SettingsField label="Nom"><input value={name} onChange={…} /></SettingsField>
+  </SettingsForm>
+  ```
+
+  Un seul champ à enregistrer : un `SettingRow` dans un `<form>`.
 - `danger` : section des suppressions définitives (bordure, titre et icône rouges, sans `tint` à donner).
 - `<StatusPill tone="success">Installé</StatusPill>` : état en lecture seule, à droite d'une ligne. `tone` : `success`, `warning`, `danger` ou `neutral` (par défaut).
 - Résumé ou aide à signaler : `<span className="warning-text">` (à régler) ou `<span className="error-text">` (échec).
@@ -96,10 +119,11 @@ import { Segmented, SettingRow, SettingsGroup, SettingsPage, SettingsSection, Sw
 
 - `label` : nom lu par VoiceOver, en général le titre de la boîte.
 - `locked` : pendant une opération, ni Échap ni un clic à côté ne ferment la boîte. Les boutons sont à désactiver par l'app.
+- `dirty` : quelque chose a été saisi. Échap et un clic à côté demandent alors « Abandonner la saisie ? ». Un bouton « Annuler » de l'app ferme sans demander. À calculer avec `useDirty` (voir « Saisie en cours »).
 - `onSubmit` : la boîte devient un formulaire, validé avec Entrée ou un bouton `type="submit"` ; rien ne part si elle est verrouillée. Dans ce cas, les autres boutons (« Annuler ») ont besoin de `type="button"`.
 - `top` : distance au haut de la fenêtre, en pixels ou en CSS (`top="18vh"`). Sans elle, la boîte est centrée.
 - `keys` : touches propres à la boîte, `{ Enter: finish }` ou `{ Space: close }`, même si rien n'y a le clavier. Un bouton ou un champ choisi passe avant, et rien ne part si la boîte est verrouillée ou recouverte. Pour valider un champ, c'est `onSubmit`.
-- `width`, `className` : largeur en pixels, classe ajoutée à `dialog`. L'aspect de `.dialog` et de ses boutons reste celui de l'app.
+- `width`, `className` : largeur en pixels, classe ajoutée à `dialog`. `.dialog` a un aspect de base (440 px, titre `<h3>`, boutons dans `.dialog-actions`), que l'app peut changer dans son CSS.
 
 `Backdrop` seul, sans cadre, sert à ce qui ne ressemble pas à une boîte (aperçu d'image, palette). Il fournit le fond, le clic à côté et Échap, et accepte `top`, `keys` et `className` (ajoutée au fond) ; l'app ajoute alors `role="dialog"`, `aria-modal` et `aria-label` à son contenu.
 
@@ -136,6 +160,36 @@ Du dessous vers le dessus. Une app utilise ces variables, sans écrire le nombre
 | `--z-menu` | 100 | Menus contextuels de l'app |
 
 Le contenu ordinaire de l'app reste sous 90.
+
+### Saisie en cours
+
+- `useDirty([date, montant])` : vrai dès que les valeurs ne sont plus celles de l'ouverture. À appeler dans le composant qui s'ouvre et se ferme avec la boîte, puis à passer à `<Dialog dirty={…}>`.
+- `useDraft(actif)` : signale une saisie hors d'une boîte (formulaire des Réglages, champ d'un écran). `<Dialog dirty>` le fait déjà.
+- `hasDraft()` : une saisie est-elle en cours quelque part ? Pour ne pas relancer l'app dessus :
+
+```ts
+beforeRelaunch: async () => {
+  if (hasDraft()) throw new Error("une saisie est en cours. Enregistre-la ou annule-la.");
+},
+```
+
+## Clic droit
+
+Avec `setupUi`, le menu de la page web (Recharger, Inspecter, Services…) n'apparaît plus jamais. À la place, un menu de macOS, en français ou en anglais :
+
+| Où | Commandes |
+| --- | --- |
+| Champ de saisie | Couper, Copier, Coller, Tout sélectionner |
+| Champ en lecture seule | Copier, Tout sélectionner |
+| Mot de passe | Coller, Tout sélectionner |
+| Texte sélectionné | Copier |
+| Ailleurs | rien |
+
+- Un menu propre à l'app passe avant : son `onContextMenu` appelle `e.preventDefault()`. Sur un champ de saisie, il laisse plutôt passer le clic, pour garder Copier et Coller.
+- L'app ne pose aucun autre écouteur `contextmenu` général, et retire le sien s'il existe.
+- Les corrections d'orthographe proposées par macOS disparaissent avec le menu d'origine.
+- Permission nécessaire : `core:default` (ou `core:menu:default`), pour chaque fenêtre. Une page externe affichée dans sa propre vue web n'est pas concernée.
+- Pour inspecter la page en développement : ⌥⌘I.
 
 ## Bandeau
 
