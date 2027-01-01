@@ -222,8 +222,8 @@ export function Switch({ label, checked, disabled, onChange }: SwitchProps) {
   );
 }
 
-/** Une icône Lucide, ou un composant qui accepte `size`. */
-type SegmentIcon = ComponentType<{ size?: number }>;
+/** Une icône Lucide, ou un composant qui accepte `size` (et `strokeWidth`, s'il a un trait). */
+type SegmentIcon = ComponentType<{ size?: number; strokeWidth?: number }>;
 
 export interface SegmentedProps<T extends string | number> {
   /** Nom lu par VoiceOver : le même que celui de la ligne. */
@@ -254,7 +254,7 @@ export function Segmented<T extends string | number>({ label, value, options, di
           disabled={disabled}
           onClick={() => onChange(v)}
         >
-          {Icon ? <Icon size={14} /> : text}
+          {Icon ? <Icon size={14} strokeWidth={1.75} /> : text}
         </button>
       ))}
     </div>

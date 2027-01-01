@@ -26,12 +26,12 @@ Langage visuel commun des apps macOS Aervorn (Navloom, Nuvora, Flux, Glypho, Ves
 ## Utilisation dans une app
 
 ```json
-"dependencies": { "aervorn-ui": "github:Aervorn/aervorn-ui#v0.3.19" }
+"dependencies": { "aervorn-ui": "github:Aervorn/aervorn-ui#v0.3.20" }
 ```
 
 Changer de version :
 - **pnpm** : changer le numéro dans `package.json`, puis `pnpm install`.
-- **npm** : `npm install "aervorn-ui@github:Aervorn/aervorn-ui#v0.3.19"`. Changer seulement `package.json` peut garder l'ancienne version, retenue dans `package-lock.json`.
+- **npm** : `npm install "aervorn-ui@github:Aervorn/aervorn-ui#v0.3.20"`. Changer seulement `package.json` peut garder l'ancienne version, retenue dans `package-lock.json`.
 
 Vérifier ensuite la version installée : `grep '"version"' node_modules/aervorn-ui/package.json`.
 
@@ -90,7 +90,7 @@ import { Segmented, SettingRow, SettingsGroup, SettingsPage, SettingsSection, Sw
 - `reveal` : déplie la section et la fait défiler à l'écran, pour un menu qui mène droit à elle (« Filtres… »). À `true` seulement dans ce cas, pas à l'ouverture normale des réglages.
 - `tint` : `blue` (par défaut), `purple`, `orange`, `pink`, `yellow`, `teal`, `brown`, `gray`, `red` ou `green`. Le choix par sujet est dans `DESIGN.md`.
 - Commandes possibles dans une ligne : `Segmented`, `Switch`, `Select`, `NumberField`, un champ de texte (`<input>`) ou un `.button`. Les quatre premières acceptent `disabled`. Hors d'une ligne (panneau, fenêtre), `<Segmented fill>` prend toute la largeur ; un libellé trop long y prend la place qu'il lui faut. `compact` réduit le texte à 12 px et la largeur des icônes à 28 px (au lieu de 34), pour un panneau étroit, une barre de filtres ou d'outils.
-- `Segmented` avec des icônes : `options={[["grid", "Mosaïque", LayoutGrid], ["list", "Liste", Rows3]]}`. Seule l'icône s'affiche ; le libellé devient son infobulle et son nom pour VoiceOver.
+- `Segmented` avec des icônes : `options={[["grid", "Mosaïque", LayoutGrid], ["list", "Liste", Rows3]]}`. Seule l'icône s'affiche, avec un trait de 1,75 ; le libellé devient son infobulle et son nom pour VoiceOver.
 - `<NumberField label="…" value={keep} min={1} max={100} onChange={setKeep} />` : petit nombre entier (64 px). Le champ peut être vidé avant de retaper ; `onChange` ne reçoit que des entiers entre `min` et `max`, à chaque frappe valable (`5` puis `50`). Une action lourde ne doit donc pas partir directement de là.
 - Plusieurs champs enregistrés ensemble : `SettingsForm`, directement dans la section.
 

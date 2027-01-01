@@ -161,7 +161,7 @@ textarea {
 }
 
 .segmented button.selected {
-  background: var(--bg-elevated);
+  background: var(--segment-selected);
   box-shadow: var(--shadow-segment);
   font-weight: 600;
   color: var(--text);

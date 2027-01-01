@@ -68,6 +68,8 @@
   /* Interrupteur éteint */
   --switch-off: light-dark(#8f8e89, #5a5955);
   --chip-bg: light-dark(rgba(0, 0, 0, 0.05), rgba(255, 255, 255, 0.07));
+  /* Choix actif d'un sélecteur segmenté : nettement plus clair que sa barre, même posée sur une carte */
+  --segment-selected: light-dark(#ffffff, #52524e);
 
   /* Ombres : très douces, l'ombre portée sert surtout à détacher les barres flottantes */
   --shadow-card: 0 1px 2px light-dark(rgba(0, 0, 0, 0.04), rgba(0, 0, 0, 0.25));
