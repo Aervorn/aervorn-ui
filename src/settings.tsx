@@ -178,13 +178,15 @@ export interface SegmentedProps<T extends string | number> {
   disabled?: boolean;
   /** Toute la largeur disponible, en parts égales (un libellé trop long prend la place qu'il lui faut) : hors d'une ligne de réglage (panneau, fenêtre). */
   fill?: boolean;
+  /** Texte à 12 px, pour un panneau étroit ou une barre de filtres ; pas dans les Réglages. */
+  compact?: boolean;
   onChange: (value: T) => void;
 }
 
 /** Choix exclusif entre quelques options courtes ; au-delà de quatre, une liste déroulante. */
-export function Segmented<T extends string | number>({ label, value, options, disabled, fill, onChange }: SegmentedProps<T>) {
+export function Segmented<T extends string | number>({ label, value, options, disabled, fill, compact, onChange }: SegmentedProps<T>) {
   return (
-    <div className={`segmented${fill ? " fill" : ""}`} role="group" aria-label={label}>
+    <div className={`segmented${fill ? " fill" : ""}${compact ? " compact" : ""}`} role="group" aria-label={label}>
       {options.map(([v, text, Icon]) => (
         <button
           key={v}

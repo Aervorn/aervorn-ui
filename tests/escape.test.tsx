@@ -426,8 +426,9 @@ it("`top` place la boîte en haut", () => {
 
 it("Segmented : une icône a le libellé pour nom", () => {
   const Icon = () => <svg />;
-  render(<Segmented label="Affichage" value="grid" options={[["grid", "Mosaïque", Icon], ["text", "Texte"]]} onChange={() => undefined} />);
+  render(<Segmented compact label="Affichage" value="grid" options={[["grid", "Mosaïque", Icon], ["text", "Texte"]]} onChange={() => undefined} />);
   const [icon, text] = Array.from(host.querySelectorAll("button"));
+  expect(host.querySelector("[role=group]")!.className).toBe("segmented compact");
   expect([icon.textContent, icon.getAttribute("aria-label"), icon.title, icon.className]).toEqual(["", "Mosaïque", "Mosaïque", "selected icon-only"]);
   expect([text.textContent, text.hasAttribute("aria-label")]).toEqual(["Texte", false]);
 });

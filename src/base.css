@@ -167,6 +167,10 @@ textarea {
   color: var(--text);
 }
 
+.segmented.compact {
+  font-size: var(--text-12);
+}
+
 .segmented button.icon-only {
   display: inline-flex;
   align-items: center;
