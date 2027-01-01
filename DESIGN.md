@@ -39,7 +39,7 @@ Une app nouvelle part du dépôt modèle `Aervorn/aervorn-app-template`. Une app
 - Erreur liée à une vue : bandeau dans la vue.
 - Confirmation brève (« Copié », « Sauvegarde faite ») : toast (`showToast`), en bas au centre.
 - Boîte de dialogue : seulement pour confirmer une suppression ou proposer une mise à jour.
-- Un clic à côté d'une boîte de dialogue la ferme, à l'appui et sur le fond seulement (`onMouseDown`, avec `e.target === e.currentTarget`). Avec `onClick`, sélectionner le texte d'un champ et relâcher hors de la boîte la fermerait.
+- Un clic à côté d'une boîte de dialogue la ferme, à l'appui et sur le fond seulement : utiliser `Backdrop`. Avec `onClick`, sélectionner le texte d'un champ et relâcher hors de la boîte la fermerait.
 - Jamais de `String(e)` affiché tel quel : passer par `errorText`.
 
 **Fenêtre À propos** : 380 px, titre de 26 px, bloc « Tes données restent sur ton Mac » avec un texte **exact** sur ce que l'app envoie (ou non) sur Internet, crédits, lien vers le code source.
@@ -64,6 +64,9 @@ Une app nouvelle part du dépôt modèle `Aervorn/aervorn-app-template`. Une app
   Si deux sections d'une app tombent sur la même couleur, la moins importante prend une couleur libre.
 - **Une ligne par réglage** : nom à gauche, commande à droite. Aide facultative sous le nom, en une phrase courte ; elle dit ce que le nom ne dit pas déjà. Une section longue se découpe avec `SettingsGroup`.
 - **Oui ou non** : un interrupteur (`Switch`), pas une case à cocher ; les cases restent pour cocher plusieurs éléments d'une liste (`Checklist`). **Deux à quatre choix courts** : `Segmented`. **Au-delà** : une liste déroulante (`Select`), pas une grille de cartes ni une longue liste.
+- **À signaler** : ce qui demande une action se voit dans le résumé et dans l'aide. Orange (`.warning-text`) si quelque chose manque ou reste à régler ; rouge (`.error-text`) si une opération a échoué ou si macOS a refusé l'accès.
+- **État en lecture seule** (« Installé », « Inactive ») : `StatusPill`, à droite de la ligne.
+- **Suppressions définitives** : une section à part (`danger`), juste avant « Mises à jour ». Toujours une confirmation.
 - **Mises à jour** : dernière section.
 
 Choix de la police : liste des polices installées + une phrase d'exemple dessous, sans texte d'aide. Apparence (Système / Clair / Sombre) et Langue (Système / Français / English) : sélecteurs `Segmented`, jamais une liste déroulante ; le premier choix s'appelle « Système » dans les deux.

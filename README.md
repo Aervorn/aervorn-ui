@@ -9,7 +9,8 @@ Langage visuel commun des apps macOS Aervorn (Navloom, Nuvora, Flux, Glypho, Ves
 | `src/tokens.css` | Variables : couleurs `light-dark()`, tailles, rayons, ombres, polices |
 | `src/base.css` | Réinitialisation, boutons, sélecteur segmenté (`.segmented`), touches de raccourci, À propos, toast, notes de version, mises à jour, Réglages |
 | `src/Keys.tsx` | Raccourci dessiné en touches séparées (`⌘ ,`) |
-| `src/settings.tsx` | Réglages : `SettingsList`, `SettingsSection`, `SettingsGroup`, `SettingRow`, `Switch`, `Segmented`, `Select`, `Checklist` |
+| `src/settings.tsx` | Réglages : `SettingsList`, `SettingsSection`, `SettingsGroup`, `SettingRow`, `Switch`, `Segmented`, `Select`, `Checklist`, `StatusPill` |
+| `src/Backdrop.tsx` | Fond d'une boîte de dialogue, fermée par un clic à côté |
 | `src/toast.tsx` | `showToast`, `hideToast` et `<Toaster />` |
 | `src/UpdateNotes.tsx`, `src/notes.ts` | Notes de version bilingues |
 | `src/updates/` | Mises à jour : logique, textes français et anglais, `UpdateRow`, `UpdateDialog`, `UpdateSettings` |
@@ -19,7 +20,7 @@ Langage visuel commun des apps macOS Aervorn (Navloom, Nuvora, Flux, Glypho, Ves
 ## Utilisation dans une app
 
 ```json
-"dependencies": { "aervorn-ui": "github:Aervorn/aervorn-ui#v0.3.3" }
+"dependencies": { "aervorn-ui": "github:Aervorn/aervorn-ui#v0.3.4" }
 ```
 
 ```css
@@ -63,9 +64,22 @@ import { Segmented, SettingRow, SettingsGroup, SettingsList, SettingsSection, Sw
 - `id` : nom stable, unique dans l'app. L'état ouvert ou replié est retenu dans `localStorage` (`settings-section:<id>`) ; `updates` est pris par `UpdateSettings`.
 - `reveal` : déplie la section et la fait défiler à l'écran, pour un menu qui mène droit à elle (« Filtres… »). À `true` seulement dans ce cas, pas à l'ouverture normale des réglages.
 - `tint` : `blue` (par défaut), `purple`, `orange`, `pink`, `yellow`, `teal`, `brown`, `gray`, `red` ou `green`. Le choix par sujet est dans `DESIGN.md`.
-- Commandes possibles dans une ligne : `Segmented`, `Switch`, `Select`, un champ de texte (`<input>`) ou un `.button`.
+- Commandes possibles dans une ligne : `Segmented`, `Switch`, `Select`, un champ de texte (`<input>`) ou un `.button`. `Segmented`, `Select` et `Switch` acceptent `disabled`.
+- `danger` : section des suppressions définitives (bordure, titre et icône rouges, sans `tint` à donner).
+- `<StatusPill tone="success">Installé</StatusPill>` : état en lecture seule, à droite d'une ligne. `tone` : `success`, `warning`, `danger` ou `neutral` (par défaut).
+- Résumé ou aide à signaler : `<span className="warning-text">` (à régler) ou `<span className="error-text">` (échec).
 - `Select` et `Checklist` prennent leurs choix sous la même forme que `Segmented` (`[valeur, libellé]`, texte ou nombre). `Select` a une variante `wide` (340 px au lieu de 190) pour les libellés longs. `Checklist` se place directement dans la section, pas dans un `SettingRow`.
 - **Une section repliée retire son contenu** : ce qui y est chargé ou saisi est perdu, et le résumé ne peut pas s'en servir. Les données utiles au résumé se chargent hors de la section, par exemple dans un hook appelé par l'écran des Réglages.
+
+## Boîtes de dialogue
+
+```tsx
+<Backdrop onClose={() => setOpen(false)}>
+  <form className="dialog">…</form>
+</Backdrop>
+```
+
+`Backdrop` fournit le fond et la fermeture au clic à côté ; la classe `.dialog` reste celle de l'app. Pour empêcher la fermeture pendant une opération : `onClose={() => !busy && setOpen(false)}`.
 
 ## Mises à jour
 

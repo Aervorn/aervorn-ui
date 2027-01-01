@@ -36,6 +36,8 @@ export interface SettingsSectionProps {
   title: string;
   /** Une couleur différente par section ; choix par sujet dans DESIGN.md. */
   tint?: keyof typeof TINTS;
+  /** Suppressions définitives : bordure et titre rouges, icône rouge. */
+  danger?: boolean;
   /** Valeurs essentielles, lisibles section repliée (« Sombre · Français »). */
   summary?: ReactNode;
   /** Ouverte tant que l'utilisateur ne l'a jamais repliée : réservé à la première section. */
@@ -45,7 +47,7 @@ export interface SettingsSectionProps {
   children: ReactNode;
 }
 
-export function SettingsSection({ id, icon: Icon, title, tint = "blue", summary, defaultOpen = false, reveal = false, children }: SettingsSectionProps) {
+export function SettingsSection({ id, icon: Icon, title, danger = false, tint = danger ? "red" : "blue", summary, defaultOpen = false, reveal = false, children }: SettingsSectionProps) {
   const [open, setOpen] = useState(() => reveal || savedOpen(id, defaultOpen));
   const section = useRef<HTMLElement>(null);
   const bodyId = useId();
@@ -63,7 +65,7 @@ export function SettingsSection({ id, icon: Icon, title, tint = "blue", summary,
     }
   };
   return (
-    <section className="settings-section" ref={section}>
+    <section className={`settings-section${danger ? " danger" : ""}`} ref={section}>
       <h2>
         <button type="button" className="settings-section-head" aria-expanded={open} aria-controls={open ? bodyId : undefined} onClick={toggle}>
           <Icon size={17} strokeWidth={1.9} style={{ color: TINTS[tint] }} />
@@ -120,15 +122,16 @@ export interface SegmentedProps<T extends string | number> {
   label: string;
   value: T;
   options: readonly (readonly [value: T, label: string])[];
+  disabled?: boolean;
   onChange: (value: T) => void;
 }
 
 /** Choix exclusif entre quelques options courtes ; au-delà de quatre, une liste déroulante. */
-export function Segmented<T extends string | number>({ label, value, options, onChange }: SegmentedProps<T>) {
+export function Segmented<T extends string | number>({ label, value, options, disabled, onChange }: SegmentedProps<T>) {
   return (
     <div className="segmented" role="group" aria-label={label}>
       {options.map(([v, text]) => (
-        <button key={v} type="button" className={v === value ? "selected" : ""} aria-pressed={v === value} onClick={() => onChange(v)}>
+        <button key={v} type="button" className={v === value ? "selected" : ""} aria-pressed={v === value} disabled={disabled} onClick={() => onChange(v)}>
           {text}
         </button>
       ))}
@@ -194,4 +197,9 @@ export function Checklist<T extends string | number>({ label, value, options, on
       </div>
     </div>
   );
+}
+
+/** Pastille d'état, à droite d'une ligne : « Installé », « Inactive »… Elle informe, elle ne se clique pas. */
+export function StatusPill({ tone = "neutral", children }: { tone?: "success" | "warning" | "danger" | "neutral"; children: ReactNode }) {
+  return <span className={`status-pill ${tone}`}>{children}</span>;
 }
