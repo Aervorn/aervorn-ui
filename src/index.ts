@@ -13,7 +13,7 @@ export { setupUi } from "./setup";
 export type { SetupOptions } from "./setup";
 export { hideToast, Toaster, showToast } from "./toast";
 export { errorText } from "./errors";
-export { Checklist, NumberField, Segmented, Select, SettingRow, SettingsField, SettingsForm, SettingsGroup, SettingsList, SettingsPage, SettingsSection, StatusPill, Switch } from "./settings";
+export { Checklist, NumberField, Segmented, Select, SettingRow, SettingsField, SettingsForm, SettingsGroup, SettingsList, SettingsPage, SettingsSection, StatusPill, Switch, useSettingsError } from "./settings";
 export type { ChecklistProps, NumberFieldProps, SegmentedProps, SelectProps, SettingsFormProps, SettingsPageProps, SettingsSectionProps, SwitchProps } from "./settings";
 export { UpdateNotes } from "./UpdateNotes";
 export * from "./updates";

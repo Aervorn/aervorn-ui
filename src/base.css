@@ -180,6 +180,10 @@ textarea {
   padding: 0;
 }
 
+.segmented.compact button.icon-only {
+  width: 28px;
+}
+
 /* Toute la largeur disponible, en parts égales ; un libellé trop long prend la place qu'il lui faut */
 .segmented.fill {
   width: 100%;
@@ -599,7 +603,7 @@ button.updates-row.available:not(:disabled):hover {
 
 .drop-zone-title {
   margin: 0;
-  font-size: 22px;
+  font-size: var(--text-xl);
   font-weight: 700;
 }
 

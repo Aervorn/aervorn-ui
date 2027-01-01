@@ -18,6 +18,8 @@
   --text-s: 11.5px;
   --text-m: 13px;
   --text-l: 15px;
+  /* Grand titre : zone de dépôt de fichiers */
+  --text-xl: 22px;
   /* Titre de la fenêtre À propos */
   --text-title: 26px;
   /* Code dans les notes de version */

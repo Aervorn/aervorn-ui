@@ -1,7 +1,8 @@
-import { useEffect, useId, useRef, useState, type ComponentType, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type ComponentType, type ReactNode } from "react";
 import { ChevronRight, type LucideIcon } from "lucide-react";
 import { Banner } from "./Banner";
 import { useLayer } from "./escape";
+import { showToast } from "./toast";
 
 export interface SettingsPageProps {
   /** « Réglages », dans la langue de l'app. */
@@ -48,6 +49,22 @@ export function SettingsPage({ title, done, onClose, windowButtons = false, erro
       </div>
     </div>
   );
+}
+
+/** Erreur des Réglages, à appeler dans l'écran qui affiche `SettingsPage` : `[error, report]`. `report(message)` après un échec,
+ *  `report(null)` avant un nouvel essai. Si une tâche échoue une fois les Réglages fermés, le message passe par un toast. */
+export function useSettingsError(): [error: string | null, report: (message: string | null) => void] {
+  const [error, setError] = useState<string | null>(null);
+  const shown = useRef(false);
+  useEffect(() => {
+    shown.current = true;
+    return () => void (shown.current = false);
+  }, []);
+  const report = useCallback((message: string | null) => {
+    if (shown.current) setError(message);
+    else if (message) showToast(message);
+  }, []);
+  return [error, report];
 }
 
 /** Colonne centrée de sections dépliables. Déjà comprise dans `SettingsPage`. */
@@ -217,7 +234,7 @@ export interface SegmentedProps<T extends string | number> {
   disabled?: boolean;
   /** Toute la largeur disponible, en parts égales (un libellé trop long prend la place qu'il lui faut) : hors d'une ligne de réglage (panneau, fenêtre). */
   fill?: boolean;
-  /** Texte à 12 px, pour un panneau étroit ou une barre de filtres ; pas dans les Réglages. */
+  /** Texte à 12 px, icônes de 28 px de large : panneau étroit, barre de filtres ou d'outils ; pas dans les Réglages. */
   compact?: boolean;
   onChange: (value: T) => void;
 }

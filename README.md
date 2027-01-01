@@ -9,7 +9,7 @@ Langage visuel commun des apps macOS Aervorn (Navloom, Nuvora, Flux, Glypho, Ves
 | `src/tokens.css` | Variables : couleurs `light-dark()`, tailles, rayons, ombres, polices |
 | `src/base.css` | Réinitialisation, boutons, sélecteur segmenté (`.segmented`), touches de raccourci, À propos, toast, notes de version, mises à jour, Réglages |
 | `src/Keys.tsx` | Raccourci dessiné en touches séparées (`⌘ ,`) |
-| `src/settings.tsx` | Réglages : `SettingsPage`, `SettingsList`, `SettingsSection`, `SettingsGroup`, `SettingRow`, `SettingsForm`, `SettingsField`, `Switch`, `Segmented`, `Select`, `NumberField`, `Checklist`, `StatusPill` |
+| `src/settings.tsx` | Réglages : `SettingsPage`, `SettingsList`, `SettingsSection`, `SettingsGroup`, `SettingRow`, `SettingsForm`, `SettingsField`, `Switch`, `Segmented`, `Select`, `NumberField`, `Checklist`, `StatusPill`, `useSettingsError` |
 | `src/setup.ts`, `src/contextMenu.ts` | `setupUi` : langue des textes communs, menu du clic droit |
 | `src/drafts.ts` | Saisie en cours : `useDirty`, `useDraft`, `hasDraft` |
 | `src/Dialog.tsx` | Boîte de dialogue : cadre, nom pour VoiceOver, verrouillage |
@@ -26,12 +26,12 @@ Langage visuel commun des apps macOS Aervorn (Navloom, Nuvora, Flux, Glypho, Ves
 ## Utilisation dans une app
 
 ```json
-"dependencies": { "aervorn-ui": "github:Aervorn/aervorn-ui#v0.3.18" }
+"dependencies": { "aervorn-ui": "github:Aervorn/aervorn-ui#v0.3.19" }
 ```
 
 Changer de version :
 - **pnpm** : changer le numéro dans `package.json`, puis `pnpm install`.
-- **npm** : `npm install "aervorn-ui@github:Aervorn/aervorn-ui#v0.3.18"`. Changer seulement `package.json` peut garder l'ancienne version, retenue dans `package-lock.json`.
+- **npm** : `npm install "aervorn-ui@github:Aervorn/aervorn-ui#v0.3.19"`. Changer seulement `package.json` peut garder l'ancienne version, retenue dans `package-lock.json`.
 
 Vérifier ensuite la version installée : `grep '"version"' node_modules/aervorn-ui/package.json`.
 
@@ -85,11 +85,11 @@ import { Segmented, SettingRow, SettingsGroup, SettingsPage, SettingsSection, Sw
 ```
 
 - `SettingsPage` : tout l'écran, à placer dans un conteneur flex en colonne. Il fournit l'en-tête qui déplace la fenêtre, « Terminé », Échap et la zone qui défile ; l'app ne les refait pas. `windowButtons` laisse 86 px à gauche pour les boutons de la fenêtre quand la barre latérale est masquée. `SettingsList`, déjà compris, ne sert seul que dans un écran qui a son propre en-tête.
-- `error` (dans `SettingsPage`) : bandeau rouge sous l'en-tête, visible sections repliées et page défilée, lu par VoiceOver. Pour une action des Réglages qui a échoué : `<SettingsPage … error={error}>`. L'app le vide (`null`) avant l'essai suivant. `errorClose={{ label: "Fermer", onClose: … }}` ajoute une croix. Fermer le bandeau ne règle rien : si l'erreur dure, il doit revenir au prochain échec, même avec un message identique.
+- `error` (dans `SettingsPage`) : bandeau rouge sous l'en-tête, visible sections repliées et page défilée, lu par VoiceOver. Pour une action des Réglages qui a échoué : `const [error, report] = useSettingsError()`, appelé dans l'écran qui affiche `<SettingsPage … error={error}>`. `report(message)` après un échec, `report(null)` avant l'essai suivant. Si une tâche échoue une fois les Réglages fermés, le message passe par un toast. `errorClose={{ label: "Fermer", onClose: … }}` ajoute une croix. Fermer le bandeau ne règle rien : si l'erreur dure, il doit revenir au prochain échec, même avec un message identique.
 - `id` : nom stable, unique dans l'app. L'état ouvert ou replié est retenu dans `localStorage` (`settings-section:<id>`) ; `updates` est pris par `UpdateSettings`.
 - `reveal` : déplie la section et la fait défiler à l'écran, pour un menu qui mène droit à elle (« Filtres… »). À `true` seulement dans ce cas, pas à l'ouverture normale des réglages.
 - `tint` : `blue` (par défaut), `purple`, `orange`, `pink`, `yellow`, `teal`, `brown`, `gray`, `red` ou `green`. Le choix par sujet est dans `DESIGN.md`.
-- Commandes possibles dans une ligne : `Segmented`, `Switch`, `Select`, `NumberField`, un champ de texte (`<input>`) ou un `.button`. Les quatre premières acceptent `disabled`. Hors d'une ligne (panneau, fenêtre), `<Segmented fill>` prend toute la largeur ; un libellé trop long y prend la place qu'il lui faut. `compact` réduit le texte à 12 px, pour un panneau étroit ou une barre de filtres.
+- Commandes possibles dans une ligne : `Segmented`, `Switch`, `Select`, `NumberField`, un champ de texte (`<input>`) ou un `.button`. Les quatre premières acceptent `disabled`. Hors d'une ligne (panneau, fenêtre), `<Segmented fill>` prend toute la largeur ; un libellé trop long y prend la place qu'il lui faut. `compact` réduit le texte à 12 px et la largeur des icônes à 28 px (au lieu de 34), pour un panneau étroit, une barre de filtres ou d'outils.
 - `Segmented` avec des icônes : `options={[["grid", "Mosaïque", LayoutGrid], ["list", "Liste", Rows3]]}`. Seule l'icône s'affiche ; le libellé devient son infobulle et son nom pour VoiceOver.
 - `<NumberField label="…" value={keep} min={1} max={100} onChange={setKeep} />` : petit nombre entier (64 px). Le champ peut être vidé avant de retaper ; `onChange` ne reçoit que des entiers entre `min` et `max`, à chaque frappe valable (`5` puis `50`). Une action lourde ne doit donc pas partir directement de là.
 - Plusieurs champs enregistrés ensemble : `SettingsForm`, directement dans la section.
@@ -119,7 +119,8 @@ import { Segmented, SettingRow, SettingsGroup, SettingsPage, SettingsSection, Sw
 
 - `label` : nom lu par VoiceOver, en général le titre de la boîte.
 - `locked` : pendant une opération, ni Échap ni un clic à côté ne ferment la boîte. Les boutons sont à désactiver par l'app.
-- `dirty` : quelque chose a été saisi. Échap et un clic à côté demandent alors « Abandonner la saisie ? ». Un bouton « Annuler » de l'app ferme sans demander. À calculer avec `useDirty` (voir « Saisie en cours »).
+- `values` : les valeurs des champs, `values={[nom, couleur]}`. Dès qu'elles ne sont plus celles de l'ouverture, Échap et un clic à côté demandent « Abandonner la saisie ? ». Un bouton « Annuler » de l'app ferme sans demander. Les champs doivent être remplis avant l'ouverture, et la boîte retirée de la page quand elle se ferme (`{open && <Dialog …>}`).
+- `dirty` : même effet, quand l'app sait elle-même si quelque chose a été saisi.
 - `onSubmit` : la boîte devient un formulaire, validé avec Entrée ou un bouton `type="submit"` ; rien ne part si elle est verrouillée. Dans ce cas, les autres boutons (« Annuler ») ont besoin de `type="button"`.
 - `top` : distance au haut de la fenêtre, en pixels ou en CSS (`top="18vh"`). Sans elle, la boîte est centrée.
 - `keys` : touches propres à la boîte, `{ Enter: finish }` ou `{ Space: close }`, même si rien n'y a le clavier. Un bouton ou un champ choisi passe avant, et rien ne part si la boîte est verrouillée ou recouverte. Pour valider un champ, c'est `onSubmit`.
@@ -158,14 +159,18 @@ Du dessous vers le dessus. Une app utilise ces variables, sans écrire le nombre
 | `--z-update` | 92 | Fenêtre de mise à jour |
 | `--z-progress` | 93 | Progression qui bloque l'app et ne se ferme pas au clic (sans `Backdrop`) |
 | `--z-toast` | 95 | Toasts |
-| `--z-menu` | 100 | Menus contextuels de l'app |
+| `--z-menu` | 100 | Menus de l'app : contextuels et déroulants |
 
 Le contenu ordinaire de l'app reste sous 90.
 
+Tout menu fermé par `useEscape(…, "menu")` s'affiche en `--z-menu`, même un petit menu déroulant d'une barre d'outils. Sinon, une boîte ouverte par-dessus le cache, et Échap ferme le menu caché au lieu de la boîte. Aucun de ses conteneurs ne doit avoir un `z-index` plus bas : il y resterait enfermé.
+
 ### Saisie en cours
 
-- `useDirty([date, montant])` : vrai dès que les valeurs ne sont plus celles de l'ouverture. À appeler dans le composant qui s'ouvre et se ferme avec la boîte, puis à passer à `<Dialog dirty={…}>`.
-- `useDraft(actif)` : signale une saisie hors d'une boîte (formulaire des Réglages, champ d'un écran). `<Dialog dirty>` le fait déjà.
+- Dans une boîte : `<Dialog values={[date, montant]}>` suffit.
+- `useDirty([date, montant])` : hors d'une boîte, vrai dès que les valeurs ne sont plus celles de l'ouverture. À appeler dans le composant qui s'ouvre et se ferme avec la saisie.
+- `useDraft(actif)` : signale une saisie hors d'une boîte (formulaire des Réglages, champ d'un écran). `Dialog` le fait déjà.
+- **Champ enregistré en le quittant** (`onBlur`) : un raccourci, le menu de macOS ou Échap peuvent changer d'écran pendant la saisie. Le champ disparaît alors sans `onBlur`, et le texte est perdu. L'app l'enregistre donc avant de changer d'écran : au plus simple, `if (document.activeElement instanceof HTMLElement) document.activeElement.blur();`.
 - `hasDraft()` : une saisie est-elle en cours quelque part ? Pour ne pas relancer l'app dessus :
 
 ```ts

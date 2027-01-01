@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Backdrop } from "../src/Backdrop";
 import { dialogShown, useEscape } from "../src/escape";
 import { NumberField, Segmented, SettingsPage } from "../src/settings";
-import { Banner, createUpdater, hasDraft, SettingsField, SettingsForm, setupUi, useDirty, Dialog, showToast, Toaster, UpdateDialog } from "../src";
+import { Banner, createUpdater, hasDraft, hideToast, SettingsField, SettingsForm, setupUi, useDirty, useSettingsError, Dialog, showToast, Toaster, UpdateDialog } from "../src";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 let root: Root;
@@ -443,6 +443,26 @@ it("erreur des réglages : croix facultative", () => {
   expect(close).toHaveBeenCalledTimes(1);
 });
 
+it("erreur des réglages : un toast s'ils sont fermés entre-temps", () => {
+  let report: (message: string | null) => void = () => undefined;
+  const Screen = () => {
+    const [error, set] = useSettingsError();
+    report = set;
+    return <SettingsPage title="Réglages" done="Terminé" onClose={() => undefined} error={error}>{null}</SettingsPage>;
+  };
+  act(() => hideToast());
+  render(<><Screen /><Toaster /></>);
+  act(() => report("Échec"));
+  expect([host.querySelector("[role=alert]")?.textContent, host.querySelector(".toast")]).toEqual(["Échec", null]);
+  act(() => report(null));
+  expect(host.querySelector("[role=alert]")).toBeNull();
+  render(<><Toaster /></>);
+  act(() => report(null));
+  expect(host.querySelector(".toast")).toBeNull();
+  act(() => report("Échec"));
+  expect(host.querySelector(".toast")?.textContent).toBe("Échec");
+});
+
 describe("saisie en cours", () => {
   const Form = ({ text, onClose }: { text: string; onClose: () => void }) => (
     <Dialog label="Vente" dirty={useDirty([text])} onClose={onClose}><input id="amount" autoFocus /><button id="cancel" onClick={onClose}>Annuler</button></Dialog>
@@ -466,6 +486,25 @@ describe("saisie en cours", () => {
     click(confirm().querySelector(".danger")!);
     expect(close).toHaveBeenCalledTimes(1);
     await settle(null);
+    expect(hasDraft()).toBe(false);
+  });
+
+  it("`values` : la boîte compare elle-même à l'ouverture", async () => {
+    const close = vi.fn();
+    const box = (name: string) => <Dialog label="Tag" values={[name, null]} onClose={close}>{name}</Dialog>;
+    await settle(box("a"));
+    expect(hasDraft()).toBe(false);
+    await settle(box("ab"));
+    expect(hasDraft()).toBe(true);
+    escape();
+    expect([confirm() !== undefined, close.mock.calls.length]).toEqual([true, 0]);
+    escape();
+    await settle(box("a"));
+    escape();
+    expect(close).toHaveBeenCalledTimes(1);
+    // Rouverte avec d'autres valeurs : nouveau point de départ
+    await settle(null);
+    await settle(box("z"));
     expect(hasDraft()).toBe(false);
   });
 

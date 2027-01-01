@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { Backdrop, type DialogKeys, type DialogTop } from "./Backdrop";
-import { useDraft } from "./drafts";
+import { useDirty, useDraft } from "./drafts";
 import { uiLanguage } from "./language";
 
 const TEXTS = {
@@ -14,7 +14,10 @@ export interface DialogProps {
   onClose: () => void;
   /** Opération en cours (écriture, suppression…) : ni Échap, ni un clic à côté, ni Entrée n'agissent. Les boutons restent à désactiver. */
   locked?: boolean;
-  /** Quelque chose a été saisi (`useDirty`) : Échap et un clic à côté demandent « Abandonner la saisie ? ». Un bouton « Annuler » de
+  /** Valeurs des champs (`values={[nom, couleur]}`), déjà remplies à l'ouverture. Dès qu'elles ne sont plus celles de l'ouverture, la
+   *  boîte est `dirty`. */
+  values?: unknown;
+  /** Quelque chose a été saisi, quand `values` ne suffit pas à le savoir : Échap et un clic à côté demandent « Abandonner la saisie ? ». Un bouton « Annuler » de
    *  l'app ferme sans demander. Compte aussi comme une saisie en cours (`hasDraft`). */
   dirty?: boolean;
   /** La boîte est alors un formulaire : appelé avec Entrée ou un bouton `type="submit"`. */
@@ -31,8 +34,10 @@ export interface DialogProps {
 }
 
 /** Boîte de dialogue : le fond, la fermeture et le clavier viennent de `Backdrop` ; l'aspect de `.dialog` reste celui de l'app. */
-export function Dialog({ label, onClose, locked = false, dirty = false, onSubmit, top, keys, width, className, children }: DialogProps) {
+export function Dialog({ label, onClose, locked = false, values, dirty: forced = false, onSubmit, top, keys, width, className, children }: DialogProps) {
   const [leaving, setLeaving] = useState(false);
+  const changed = useDirty(values);
+  const dirty = forced || changed;
   useDraft(dirty);
   const close = () => {
     if (locked) return;
