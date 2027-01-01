@@ -26,12 +26,12 @@ Langage visuel commun des apps macOS Aervorn (Navloom, Nuvora, Flux, Glypho, Ves
 ## Utilisation dans une app
 
 ```json
-"dependencies": { "aervorn-ui": "github:Aervorn/aervorn-ui#v0.3.17" }
+"dependencies": { "aervorn-ui": "github:Aervorn/aervorn-ui#v0.3.18" }
 ```
 
 Changer de version :
 - **pnpm** : changer le numéro dans `package.json`, puis `pnpm install`.
-- **npm** : `npm install "aervorn-ui@github:Aervorn/aervorn-ui#v0.3.17"`. Changer seulement `package.json` peut garder l'ancienne version, retenue dans `package-lock.json`.
+- **npm** : `npm install "aervorn-ui@github:Aervorn/aervorn-ui#v0.3.18"`. Changer seulement `package.json` peut garder l'ancienne version, retenue dans `package-lock.json`.
 
 Vérifier ensuite la version installée : `grep '"version"' node_modules/aervorn-ui/package.json`.
 

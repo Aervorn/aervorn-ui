@@ -250,6 +250,8 @@ textarea {
   max-height: calc(100% - 32px);
   padding: 20px;
   overflow: hidden auto;
+  /* Avec Maj + Tab, le nom placé au-dessus du champ reste visible */
+  scroll-padding-top: 40px;
   border-radius: var(--radius-card);
   background: var(--bg-elevated);
   box-shadow: var(--shadow-menu);
