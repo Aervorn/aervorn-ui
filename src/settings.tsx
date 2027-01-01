@@ -1,7 +1,39 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { ChevronRight, type LucideIcon } from "lucide-react";
+import { useEscape } from "./escape";
 
-/** Écran des Réglages : une seule colonne centrée de sections dépliables. */
+export interface SettingsPageProps {
+  /** « Réglages », dans la langue de l'app. */
+  title: string;
+  /** « Terminé », dans la langue de l'app. */
+  done: string;
+  onClose: () => void;
+  /** Sans barre latérale, les boutons rouge, jaune et vert de la fenêtre sont par-dessus l'en-tête : leur laisse la place. */
+  windowButtons?: boolean;
+  /** Les sections (`SettingsSection`, puis `UpdateSettings`). */
+  children: ReactNode;
+}
+
+/** Écran des Réglages complet : en-tête qui déplace la fenêtre, « Terminé », Échap, et la colonne de sections qui défile.
+ *  À placer dans un conteneur flex en colonne, à la place du contenu de l'app. */
+export function SettingsPage({ title, done, onClose, windowButtons = false, children }: SettingsPageProps) {
+  useEscape(onClose, "screen");
+  return (
+    <div className="settings-page">
+      <header className={`settings-page-header${windowButtons ? " window-buttons" : ""}`} data-tauri-drag-region>
+        <h1 data-tauri-drag-region>{title}</h1>
+        <button type="button" className="button" onClick={onClose}>
+          {done}
+        </button>
+      </header>
+      <div className="settings-page-body">
+        <SettingsList>{children}</SettingsList>
+      </div>
+    </div>
+  );
+}
+
+/** Colonne centrée de sections dépliables. Déjà comprise dans `SettingsPage`. */
 export function SettingsList({ children }: { children: ReactNode }) {
   return <div className="settings-list">{children}</div>;
 }

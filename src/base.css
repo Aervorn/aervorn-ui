@@ -453,7 +453,78 @@ button.updates-row.available:not(:disabled):hover {
   margin-top: 20px;
 }
 
+/* Fichiers glissés au-dessus de l'app (`DropZone`) */
+.drop-zone {
+  position: absolute;
+  inset: 6px;
+  z-index: var(--z-update);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 24px;
+  border: 2px dashed var(--accent);
+  border-radius: var(--radius-l);
+  background: color-mix(in srgb, var(--accent) 6%, transparent);
+  text-align: center;
+  pointer-events: none;
+}
+
+/* Presque opaque : ce qui est derrière se lirait à travers le texte */
+.drop-zone.with-text {
+  background: color-mix(in srgb, var(--accent) 16%, color-mix(in srgb, var(--bg) 94%, transparent));
+}
+
+.drop-zone-title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.drop-zone-help {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
 /* Réglages : une colonne de sections dépliables (composants de `settings.tsx`) */
+.settings-page {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: var(--bg);
+}
+
+.settings-page-header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: var(--titlebar-height);
+  padding: 0 16px 0 18px;
+  border-bottom: 1px solid var(--separator);
+}
+
+.settings-page-header.window-buttons {
+  padding-left: 86px;
+}
+
+.settings-page-header > h1 {
+  margin: 0;
+  font-size: var(--text-l);
+  font-weight: 600;
+}
+
+.settings-page-body {
+  flex: 1;
+  min-height: 0;
+  padding: 20px 24px 32px;
+  overflow-y: auto;
+}
+
 .settings-list {
   display: flex;
   flex-direction: column;

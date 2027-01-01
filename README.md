@@ -9,8 +9,10 @@ Langage visuel commun des apps macOS Aervorn (Navloom, Nuvora, Flux, Glypho, Ves
 | `src/tokens.css` | Variables : couleurs `light-dark()`, tailles, rayons, ombres, polices |
 | `src/base.css` | Réinitialisation, boutons, sélecteur segmenté (`.segmented`), touches de raccourci, À propos, toast, notes de version, mises à jour, Réglages |
 | `src/Keys.tsx` | Raccourci dessiné en touches séparées (`⌘ ,`) |
-| `src/settings.tsx` | Réglages : `SettingsList`, `SettingsSection`, `SettingsGroup`, `SettingRow`, `Switch`, `Segmented`, `Select`, `Checklist`, `StatusPill` |
-| `src/Backdrop.tsx` | Fond d'une boîte de dialogue, fermée par un clic à côté |
+| `src/settings.tsx` | Réglages : `SettingsPage`, `SettingsList`, `SettingsSection`, `SettingsGroup`, `SettingRow`, `Switch`, `Segmented`, `Select`, `Checklist`, `StatusPill` |
+| `src/Backdrop.tsx` | Fond d'une boîte de dialogue, fermée par un clic à côté ou par Échap |
+| `src/escape.ts` | `useEscape` : Échap ferme seulement ce qui est au-dessus |
+| `src/DropZone.tsx` | Cadre affiché pendant un glisser de fichiers |
 | `src/toast.tsx` | `showToast`, `hideToast` et `<Toaster />` |
 | `src/UpdateNotes.tsx`, `src/notes.ts` | Notes de version bilingues |
 | `src/updates/` | Mises à jour : logique, textes français et anglais, `UpdateRow`, `UpdateDialog`, `UpdateSettings` |
@@ -20,7 +22,7 @@ Langage visuel commun des apps macOS Aervorn (Navloom, Nuvora, Flux, Glypho, Ves
 ## Utilisation dans une app
 
 ```json
-"dependencies": { "aervorn-ui": "github:Aervorn/aervorn-ui#v0.3.5" }
+"dependencies": { "aervorn-ui": "github:Aervorn/aervorn-ui#v0.3.6" }
 ```
 
 ```css
@@ -45,9 +47,9 @@ pnpm add -D stylelint@^16 stylelint-declaration-strict-value@^1   # npm install 
 
 ```tsx
 import { Palette } from "lucide-react";
-import { Segmented, SettingRow, SettingsGroup, SettingsList, SettingsSection, Switch, UpdateSettings } from "aervorn-ui";
+import { Segmented, SettingRow, SettingsGroup, SettingsPage, SettingsSection, Switch, UpdateSettings } from "aervorn-ui";
 
-<SettingsList>
+<SettingsPage title="Réglages" done="Terminé" onClose={close} windowButtons={!sidebarVisible}>
   <SettingsSection id="appearance" icon={Palette} title="Apparence" summary="Sombre · Français" defaultOpen>
     <SettingRow label="Apparence">
       <Segmented label="Apparence" value={appearance} options={[["system", "Système"], ["light", "Clair"], ["dark", "Sombre"]]} onChange={setAppearance} />
@@ -58,9 +60,10 @@ import { Segmented, SettingRow, SettingsGroup, SettingsList, SettingsSection, Sw
     </SettingRow>
   </SettingsSection>
   <UpdateSettings updater={updater} />
-</SettingsList>
+</SettingsPage>
 ```
 
+- `SettingsPage` : tout l'écran, à placer dans un conteneur flex en colonne. Il fournit l'en-tête qui déplace la fenêtre, « Terminé », Échap et la zone qui défile ; l'app ne les refait pas. `windowButtons` laisse 86 px à gauche pour les boutons de la fenêtre quand la barre latérale est masquée. `SettingsList`, déjà compris, ne sert seul que dans un écran qui a son propre en-tête.
 - `id` : nom stable, unique dans l'app. L'état ouvert ou replié est retenu dans `localStorage` (`settings-section:<id>`) ; `updates` est pris par `UpdateSettings`.
 - `reveal` : déplie la section et la fait défiler à l'écran, pour un menu qui mène droit à elle (« Filtres… »). À `true` seulement dans ce cas, pas à l'ouverture normale des réglages.
 - `tint` : `blue` (par défaut), `purple`, `orange`, `pink`, `yellow`, `teal`, `brown`, `gray`, `red` ou `green`. Le choix par sujet est dans `DESIGN.md`.
@@ -79,18 +82,37 @@ import { Segmented, SettingRow, SettingsGroup, SettingsList, SettingsSection, Sw
 </Backdrop>
 ```
 
-`Backdrop` fournit le fond et la fermeture au clic à côté ; la classe `.dialog` reste celle de l'app. Pour empêcher la fermeture pendant une opération : `onClose={() => !busy && setOpen(false)}`.
+`Backdrop` fournit le fond et la fermeture au clic à côté ou avec Échap ; la classe `.dialog` reste celle de l'app. Pour empêcher la fermeture pendant une opération : `onClose={() => !busy && setOpen(false)}`.
 
-Ordre d'affichage, du dessous vers le dessus. Une app utilise ces variables, sans écrire le nombre :
+### Échap
+
+Échap ferme seulement ce qui est au-dessus, même si cela refuse de se fermer. `Backdrop`, `SettingsPage` et `UpdateDialog` s'en occupent : une app n'ajoute aucun écouteur pour eux.
+
+- Menu, aperçu, formulaire ouvert dans un écran : `useEscape(onClose)`, ou `useEscape(onClose, "menu")` pour un menu. Fermé : `useEscape(open && close)`.
+- Champ qui se sert d'Échap (renommer, enregistrer un raccourci, vider une recherche) : `e.preventDefault()` dans son `onKeyDown`, sinon la touche ferme aussi ce qui l'entoure.
+- Un écouteur d'Échap posé sur `window` ne reçoit la touche que si rien n'est ouvert.
+
+### Ordre d'affichage
+
+Du dessous vers le dessus. Une app utilise ces variables, sans écrire le nombre :
 
 | Variable | Valeur | Élément |
 | --- | --- | --- |
 | `--z-dialog` | 90 | Boîtes de dialogue (`Backdrop`) |
 | `--z-update` | 92 | Fenêtre de mise à jour |
+| `--z-progress` | 93 | Progression qui bloque l'app et ne se ferme pas au clic (sans `Backdrop`) |
 | `--z-toast` | 95 | Toasts |
 | `--z-menu` | 100 | Menus contextuels de l'app |
 
 Le contenu ordinaire de l'app reste sous 90.
+
+## Zone de dépôt de fichiers
+
+```tsx
+{dropping && <DropZone title="Dépose tes icônes" help="Elles seront ajoutées à la bibliothèque" />}
+```
+
+`DropZone` remplit son conteneur s'il est en `position: relative`, sinon toute la fenêtre. Sans texte, la teinte est légère et le contenu reste visible ; avec un texte, le fond est presque opaque.
 
 ## Mises à jour
 
@@ -126,7 +148,7 @@ Puis, dans l'interface :
 | Au lancement, une fois les réglages lus | `useEffect(() => updater.start(), [])` |
 | Pied de la barre latérale, sous Réglages | `<UpdateRow updater={updater} />` |
 | Racine de l'app | `<UpdateDialog updater={updater} />` et `<Toaster />` |
-| Réglages, dernière section de `SettingsList` | `<UpdateSettings updater={updater} />` |
+| Réglages, dernière section de `SettingsPage` | `<UpdateSettings updater={updater} />` |
 | Menu « Rechercher les mises à jour… » | `updater.check("request")` |
 
 Ces composants se redessinent avec leur parent : il doit suivre la langue (`useTranslation`).
@@ -191,6 +213,18 @@ useEffect(() => {
   const un = listen("update-due", () => updater.checkIfDue());
   return () => void un.then((f) => f());
 }, []);
+```
+
+**App à plusieurs fenêtres** (panneau rapide, barre des menus…) : `app.emit` prévient toutes les fenêtres. Seule la fenêtre principale doit chercher, il faut donc viser les deux côtés ; le `listen` général reçoit aussi les événements destinés aux autres fenêtres.
+
+```rust
+let _ = app.emit_to("main", "update-due", ());
+```
+
+```ts
+import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
+
+const un = getCurrentWebviewWindow().listen("update-due", () => updater.checkIfDue());
 ```
 
 ## Vérifier
