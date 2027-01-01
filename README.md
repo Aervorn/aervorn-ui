@@ -10,6 +10,8 @@ Langage visuel commun des apps macOS Aervorn (Navloom, Nuvora, Flux, Glypho, Ves
 | `src/base.css` | Réinitialisation, boutons, sélecteur segmenté (`.segmented`), touches de raccourci, À propos, toast, notes de version, mises à jour, Réglages |
 | `src/Keys.tsx` | Raccourci dessiné en touches séparées (`⌘ ,`) |
 | `src/settings.tsx` | Réglages : `SettingsPage`, `SettingsList`, `SettingsSection`, `SettingsGroup`, `SettingRow`, `Switch`, `Segmented`, `Select`, `NumberField`, `Checklist`, `StatusPill` |
+| `src/Dialog.tsx` | Boîte de dialogue : cadre, nom pour VoiceOver, verrouillage |
+| `src/Banner.tsx` | Bandeau d'erreur ou d'avertissement dans un écran |
 | `src/Backdrop.tsx` | Fond d'une boîte de dialogue, fermée par un clic à côté ou par Échap ; ce qui est derrière ne répond plus |
 | `src/escape.ts` | `useEscape` : Échap ferme seulement ce qui est au-dessus ; `dialogShown()` : une boîte est-elle ouverte ? |
 | `src/DropZone.tsx` | Cadre affiché pendant un glisser de fichiers |
@@ -22,7 +24,7 @@ Langage visuel commun des apps macOS Aervorn (Navloom, Nuvora, Flux, Glypho, Ves
 ## Utilisation dans une app
 
 ```json
-"dependencies": { "aervorn-ui": "github:Aervorn/aervorn-ui#v0.3.9" }
+"dependencies": { "aervorn-ui": "github:Aervorn/aervorn-ui#v0.3.10" }
 ```
 
 ```css
@@ -79,12 +81,18 @@ import { Segmented, SettingRow, SettingsGroup, SettingsPage, SettingsSection, Sw
 ## Boîtes de dialogue
 
 ```tsx
-<Backdrop onClose={() => setOpen(false)}>
-  <form className="dialog">…</form>
-</Backdrop>
+<Dialog label="Supprimer ce dossier ?" onClose={() => setOpen(false)} locked={busy}>
+  <h3>Supprimer ce dossier ?</h3>
+  …
+</Dialog>
 ```
 
-`Backdrop` fournit le fond et la fermeture au clic à côté ou avec Échap ; la classe `.dialog` reste celle de l'app. Pour empêcher la fermeture pendant une opération : `onClose={() => !busy && setOpen(false)}`.
+- `label` : nom lu par VoiceOver, en général le titre de la boîte.
+- `locked` : pendant une opération, ni Échap ni un clic à côté ne ferment la boîte. Les boutons sont à désactiver par l'app.
+- `onSubmit` : la boîte devient un formulaire, validé avec Entrée ou un bouton `type="submit"` ; rien ne part si elle est verrouillée. Dans ce cas, les autres boutons (« Annuler ») ont besoin de `type="button"`.
+- `width`, `className` : largeur en pixels, classe ajoutée à `dialog`. L'aspect de `.dialog` et de ses boutons reste celui de l'app.
+
+`Backdrop` seul, sans cadre, sert à ce qui ne ressemble pas à une boîte (aperçu d'image, palette). Il fournit le fond, le clic à côté et Échap ; l'app ajoute alors `role="dialog"`, `aria-modal` et `aria-label` à son contenu.
 
 Tant qu'une boîte ou la fenêtre de mise à jour est ouverte, elle seule répond : tout ce qui est derrière est inactif (`inert`), au clavier (Tab compris) comme au clic. Elle prend le clavier à l'ouverture, sauf si un de ses champs l'a déjà (`autoFocus`), et le rend en se fermant. L'app n'a rien à ajouter, mais :
 - **Raccourcis et menu de macOS** (⌘ , …) : ils ne passent pas par la page, `inert` ne les arrête pas. L'app vérifie `dialogShown()` avant de changer d'écran, sinon la boîte peut disparaître avec lui : `if (!dialogShown()) setScreen("settings")`. La fonction répond aussi « oui » pendant une progression bloquante. À appeler au moment de l'action, pas pendant le rendu.
@@ -118,6 +126,18 @@ Du dessous vers le dessus. Une app utilise ces variables, sans écrire le nombre
 | `--z-menu` | 100 | Menus contextuels de l'app |
 
 Le contenu ordinaire de l'app reste sous 90.
+
+## Bandeau
+
+```tsx
+<Banner action={<button className="button" onClick={openSettings}>Ouvrir les réglages</button>}>
+  macOS bloque l'accès à Safari.
+</Banner>
+
+<Banner tone="warning" onClose={dismiss} closeLabel="Fermer">3 favoris sont encore à trier.</Banner>
+```
+
+Message lié à un écran, en haut de celui-ci ; l'app place le bandeau et sa marge. `tone` : `error` (rouge, par défaut) pour un échec ou un accès refusé, `warning` (orange) pour ce qui reste à régler. `onClose` et `closeLabel`, ensemble, ajoutent une croix. Dans les Réglages, passer par `error` de `SettingsPage`.
 
 ## Zone de dépôt de fichiers
 

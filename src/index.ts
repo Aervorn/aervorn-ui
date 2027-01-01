@@ -1,4 +1,8 @@
 export { Backdrop } from "./Backdrop";
+export { Banner } from "./Banner";
+export type { BannerProps } from "./Banner";
+export { Dialog } from "./Dialog";
+export type { DialogProps } from "./Dialog";
 export { DropZone } from "./DropZone";
 export { dialogShown, useEscape } from "./escape";
 export type { EscapeLevel } from "./escape";

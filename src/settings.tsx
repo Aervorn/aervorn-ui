@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { ChevronRight, type LucideIcon } from "lucide-react";
+import { Banner } from "./Banner";
 import { useLayer } from "./escape";
 
 export interface SettingsPageProps {
@@ -30,8 +31,8 @@ export function SettingsPage({ title, done, onClose, windowButtons = false, erro
         </button>
       </header>
       {error && (
-        <div className="settings-page-error" role="alert">
-          {error}
+        <div className="settings-page-error">
+          <Banner>{error}</Banner>
         </div>
       )}
       <div className="settings-page-body">

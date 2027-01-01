@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Backdrop } from "../src/Backdrop";
 import { dialogShown, useEscape } from "../src/escape";
 import { NumberField, SettingsPage } from "../src/settings";
-import { createUpdater, showToast, Toaster, UpdateDialog } from "../src";
+import { Banner, createUpdater, Dialog, showToast, Toaster, UpdateDialog } from "../src";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 let root: Root;
@@ -338,5 +338,43 @@ it("un clic à côté ferme la boîte, pas un clic dedans", () => {
   press(host.querySelector("p")!);
   expect(close).not.toHaveBeenCalled();
   press(host.querySelector(".backdrop")!);
+  expect(close).toHaveBeenCalledTimes(1);
+});
+
+describe("Dialog", () => {
+  const press = (el: Element) => act(() => void el.dispatchEvent(new MouseEvent("mousedown", { bubbles: true })));
+  const submit = () => act(() => host.querySelector<HTMLFormElement>("form")!.requestSubmit());
+
+  it("verrouillée : ne se ferme pas et n'envoie rien, et ce qui est derrière ne se ferme pas non plus", () => {
+    const close = vi.fn();
+    const send = vi.fn();
+    const page = vi.fn();
+    const app = (locked: boolean) => <><Settings onClose={page} /><Dialog label="Renommer" locked={locked} onClose={close} onSubmit={send}><input /></Dialog></>;
+    render(app(true));
+    escape();
+    press(host.querySelector(".backdrop")!);
+    submit();
+    expect([close.mock.calls.length, send.mock.calls.length, page.mock.calls.length]).toEqual([0, 0, 0]);
+    render(app(false));
+    submit();
+    escape();
+    press(host.querySelector(".backdrop")!);
+    expect([close.mock.calls.length, send.mock.calls.length, page.mock.calls.length]).toEqual([2, 1, 0]);
+  });
+
+  it("a un nom pour VoiceOver, garde la classe de l'app, et n'est un formulaire qu'avec `onSubmit`", () => {
+    render(<Dialog label="À propos" className="about-dialog" width={380} onClose={() => undefined}>…</Dialog>);
+    const box = host.querySelector<HTMLElement>("[role=dialog]")!;
+    expect([box.tagName, box.getAttribute("aria-label"), box.getAttribute("aria-modal"), box.className, box.style.width]).toEqual(["DIV", "À propos", "true", "dialog about-dialog", "380px"]);
+  });
+});
+
+it("bandeau : rôle selon la couleur, croix seulement s'il peut être fermé", () => {
+  const close = vi.fn();
+  render(<Banner>Échec</Banner>);
+  expect([host.querySelector("[role=alert]")!.textContent, host.querySelector("button")]).toEqual(["Échec", null]);
+  render(<Banner tone="warning" onClose={close} closeLabel="Fermer">À régler</Banner>);
+  expect(host.querySelector("[role=status].warning")).not.toBeNull();
+  act(() => host.querySelector<HTMLButtonElement>("button[aria-label=Fermer]")!.click());
   expect(close).toHaveBeenCalledTimes(1);
 });

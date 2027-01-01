@@ -455,6 +455,59 @@ button.updates-row.available:not(:disabled):hover {
   margin-top: 20px;
 }
 
+/* Message lié à un écran (`Banner`) */
+.message-banner {
+  --banner-tint: var(--danger);
+
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border: 1px solid color-mix(in srgb, var(--banner-tint) 35%, transparent);
+  border-radius: var(--radius-m);
+  background: color-mix(in srgb, var(--banner-tint) 10%, transparent);
+  line-height: 1.45;
+  text-align: left;
+  color: var(--banner-tint);
+}
+
+.message-banner.warning {
+  --banner-tint: var(--warning);
+}
+
+.message-banner-text {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.message-banner > .button {
+  flex: none;
+}
+
+.message-banner > .button:not(.primary, .danger) {
+  color: var(--text);
+}
+
+.message-banner-close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin-right: -6px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-s);
+  background: none;
+}
+
+.message-banner-close:hover {
+  background: color-mix(in srgb, var(--banner-tint) 15%, transparent);
+}
+
 /* Fichiers glissés au-dessus de l'app (`DropZone`) */
 .drop-zone {
   position: absolute;
@@ -527,15 +580,7 @@ button.updates-row.available:not(:disabled):hover {
   max-width: 720px;
   max-height: 30%;
   margin: 12px auto 0;
-  padding: 10px 14px;
   overflow-y: auto;
-  border: 1px solid color-mix(in srgb, var(--danger) 35%, transparent);
-  border-radius: var(--radius-m);
-  background: color-mix(in srgb, var(--danger) 10%, transparent);
-  line-height: 1.45;
-  color: var(--danger);
-  -webkit-user-select: text;
-  user-select: text;
 }
 
 .settings-page-body {
