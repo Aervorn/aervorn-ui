@@ -244,7 +244,8 @@ textarea {
 .dialog.about-dialog {
   width: 380px;
   max-height: calc(100vh - 40px);
-  overflow-y: auto;
+  /* Petite fenêtre et barres de défilement toujours visibles : celle de droite en ferait apparaître une en bas */
+  overflow: hidden auto;
   padding: 24px 28px;
   border-radius: var(--radius-l);
   box-shadow: var(--shadow-panel);

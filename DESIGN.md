@@ -74,6 +74,8 @@ Une app nouvelle part du dépôt modèle `Aervorn/aervorn-app-template`. Une app
 
 Choix de la police : liste des polices installées + une phrase d'exemple dessous, sans texte d'aide. Apparence (Système / Clair / Sombre) et Langue (Système / Français / English) : sélecteurs `Segmented`, jamais une liste déroulante ; le premier choix s'appelle « Système » dans les deux.
 
+**Emoji affiché seul** (icône d'un dossier, d'un canvas, d'une étiquette) : `font-family: var(--font-system)`, qui reste la police de macOS quel que soit le choix de l'utilisateur. Jamais « Apple Color Emoji », ni `--font-ui` ou `--font-canvas` : certains emoji figent alors l'app 0,5 à 1 seconde chacun (constaté dans Nuvora).
+
 **Boutons** : 28 px de haut, 12 px de marge latérale, variantes `.button`, `.primary`, `.danger`, `.plain`. Action légère à côté d'un texte (« Activer », « Actualiser ») : `.link-button`. **Menus contextuels** : 210 px de large, 4 px de marge intérieure.
 
 **Glisser de fichiers** : `DropZone`, à 6 px du bord, pointillés de 2 px à la couleur du thème. Le fond est presque opaque seulement s'il y a un texte.
