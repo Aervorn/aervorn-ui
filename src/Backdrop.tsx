@@ -54,7 +54,12 @@ export function Backdrop({ onClose, top, keys, className, children }: BackdropPr
       style={top === undefined ? undefined : { alignItems: "start", paddingTop: top }}
       ref={box}
       tabIndex={-1}
-      onMouseDown={(e) => e.target === e.currentTarget && onClose()}
+      onMouseDown={(e) => {
+        if (e.target !== e.currentTarget) return;
+        // Sinon le navigateur retire le clavier à la fin de l'appui, même à une boîte ouverte entre-temps
+        e.preventDefault();
+        onClose();
+      }}
     >
       {children}
     </div>

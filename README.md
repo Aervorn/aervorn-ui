@@ -26,12 +26,12 @@ Langage visuel commun des apps macOS Aervorn (Navloom, Nuvora, Flux, Glypho, Ves
 ## Utilisation dans une app
 
 ```json
-"dependencies": { "aervorn-ui": "github:Aervorn/aervorn-ui#v0.3.15" }
+"dependencies": { "aervorn-ui": "github:Aervorn/aervorn-ui#v0.3.16" }
 ```
 
 Changer de version :
 - **pnpm** : changer le numéro dans `package.json`, puis `pnpm install`.
-- **npm** : `npm install "aervorn-ui@github:Aervorn/aervorn-ui#v0.3.15"`. Changer seulement `package.json` peut garder l'ancienne version, retenue dans `package-lock.json`.
+- **npm** : `npm install "aervorn-ui@github:Aervorn/aervorn-ui#v0.3.16"`. Changer seulement `package.json` peut garder l'ancienne version, retenue dans `package-lock.json`.
 
 Vérifier ensuite la version installée : `grep '"version"' node_modules/aervorn-ui/package.json`.
 
@@ -123,7 +123,8 @@ import { Segmented, SettingRow, SettingsGroup, SettingsPage, SettingsSection, Sw
 - `onSubmit` : la boîte devient un formulaire, validé avec Entrée ou un bouton `type="submit"` ; rien ne part si elle est verrouillée. Dans ce cas, les autres boutons (« Annuler ») ont besoin de `type="button"`.
 - `top` : distance au haut de la fenêtre, en pixels ou en CSS (`top="18vh"`). Sans elle, la boîte est centrée.
 - `keys` : touches propres à la boîte, `{ Enter: finish }` ou `{ Space: close }`, même si rien n'y a le clavier. Un bouton ou un champ choisi passe avant, et rien ne part si la boîte est verrouillée ou recouverte. Pour valider un champ, c'est `onSubmit`.
-- `width`, `className` : largeur en pixels, classe ajoutée à `dialog`. `.dialog` a un aspect de base (440 px, titre `<h3>`, boutons dans `.dialog-actions`), que l'app peut changer dans son CSS.
+- `width`, `className` : largeur en pixels, classe ajoutée à `dialog`. `.dialog` a un aspect de base (440 px, titre `<h2>` ou `<h3>`), que l'app peut changer dans son CSS.
+- Boutons : dans `<div className="dialog-actions">`, enfant direct de la boîte et en dernier. Une boîte plus haute que la fenêtre défile, et ses boutons restent visibles en bas. Un `<Banner>` placé en premier dans ce bloc s'affiche au-dessus d'eux. Une app qui change la marge intérieure de `.dialog` (20 px) adapte aussi ce bloc.
 
 `Backdrop` seul, sans cadre, sert à ce qui ne ressemble pas à une boîte (aperçu d'image, palette). Il fournit le fond, le clic à côté et Échap, et accepte `top`, `keys` et `className` (ajoutée au fond) ; l'app ajoute alors `role="dialog"`, `aria-modal` et `aria-label` à son contenu.
 

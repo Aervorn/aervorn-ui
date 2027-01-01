@@ -234,7 +234,9 @@ textarea {
   inset: 0;
   z-index: var(--z-dialog);
   display: grid;
-  place-items: center;
+  /* La rangée fait la hauteur disponible, sous `top` s'il est donné : `.dialog` s'y limite */
+  grid-template-rows: minmax(0, 1fr);
+  place-items: safe center center;
   background: var(--backdrop);
   /* Prend le clavier à l'ouverture, sans contour */
   outline: 0;
@@ -244,13 +246,16 @@ textarea {
 .dialog {
   width: 440px;
   max-width: calc(100vw - 32px);
+  /* Plus haute que la fenêtre, elle défile */
+  max-height: calc(100% - 32px);
   padding: 20px;
+  overflow: hidden auto;
   border-radius: var(--radius-card);
   background: var(--bg-elevated);
   box-shadow: var(--shadow-menu);
 }
 
-.dialog h3 {
+.dialog :is(h2, h3) {
   margin: 0 0 8px;
   font-size: var(--text-l);
 }
@@ -260,6 +265,20 @@ textarea {
   justify-content: flex-end;
   gap: 8px;
   margin-top: 16px;
+}
+
+/* Toujours visibles quand la boîte défile ; un `Banner` prend toute la largeur, au-dessus des boutons */
+.dialog > .dialog-actions {
+  position: sticky;
+  bottom: -20px;
+  flex-wrap: wrap;
+  margin: 4px -20px -20px;
+  padding: 12px 20px 20px;
+  background: inherit;
+}
+
+.dialog-actions > .message-banner {
+  flex: 1 0 100%;
 }
 
 /* Fenêtre À propos : même gabarit dans toutes les apps (380 px) */

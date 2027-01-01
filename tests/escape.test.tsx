@@ -337,8 +337,11 @@ it("un clic à côté ferme la boîte, pas un clic dedans", () => {
   const press = (el: Element) => act(() => void el.dispatchEvent(new MouseEvent("mousedown", { bubbles: true })));
   press(host.querySelector("p")!);
   expect(close).not.toHaveBeenCalled();
-  press(host.querySelector(".backdrop")!);
+  const event = new MouseEvent("mousedown", { bubbles: true, cancelable: true });
+  act(() => void host.querySelector(".backdrop")!.dispatchEvent(event));
   expect(close).toHaveBeenCalledTimes(1);
+  // Le navigateur ne retire pas le clavier à ce qui vient de le prendre
+  expect(event.defaultPrevented).toBe(true);
 });
 
 describe("Dialog", () => {

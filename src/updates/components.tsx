@@ -48,7 +48,12 @@ export function UpdateDialog({ updater }: { updater: Updater }) {
   const t = updater.texts();
   const title = installed ? t.installedTitle : t.title;
   return (
-    <div className="updates-backdrop" ref={box} onMouseDown={(e) => e.target === e.currentTarget && updater.closeDialog()}>
+    <div className="updates-backdrop" ref={box} onMouseDown={(e) => {
+      if (e.target !== e.currentTarget) return;
+      // Le clavier revient à ce qui l'avait avant : voir `Backdrop`
+      e.preventDefault();
+      updater.closeDialog();
+    }}>
       <div className="updates-dialog" role="dialog" aria-modal="true" aria-label={title}>
         <h2>{title}</h2>
         <p>{installed ? t.installedMessage(updater.name, found.version) : t.message(updater.name, found.version, current || "?")}</p>
