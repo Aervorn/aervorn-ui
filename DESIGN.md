@@ -39,6 +39,7 @@ Une app nouvelle part du dépôt modèle `Aervorn/aervorn-app-template`. Une app
 - Erreur liée à une vue : bandeau dans la vue.
 - Confirmation brève (« Copié », « Sauvegarde faite ») : toast (`showToast`), en bas au centre.
 - Boîte de dialogue : seulement pour confirmer une suppression ou proposer une mise à jour.
+- Un clic à côté d'une boîte de dialogue la ferme, à l'appui et sur le fond seulement (`onMouseDown`, avec `e.target === e.currentTarget`). Avec `onClick`, sélectionner le texte d'un champ et relâcher hors de la boîte la fermerait.
 - Jamais de `String(e)` affiché tel quel : passer par `errorText`.
 
 **Fenêtre À propos** : 380 px, titre de 26 px, bloc « Tes données restent sur ton Mac » avec un texte **exact** sur ce que l'app envoie (ou non) sur Internet, crédits, lien vers le code source.
