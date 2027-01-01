@@ -103,7 +103,6 @@ describe("Échap", () => {
       backend: { check: async () => ({ version: "1.1.0", notes: "" }), install: async () => undefined, relaunch: async () => undefined },
     });
     const stop = updater.start();
-    const Progress = () => (useEscape(() => undefined, "progress"), null);
     const layers = (busy: boolean) => <>{busy && <Progress />}<UpdateDialog updater={updater} /><Backdrop onClose={box}>1</Backdrop></>;
     render(layers(true));
     await act(async () => updater.check("request"));
@@ -118,6 +117,97 @@ describe("Échap", () => {
     escape();
     expect(box).toHaveBeenCalledTimes(1);
     stop();
+  });
+});
+
+const Progress = () => {
+  useEscape(() => undefined, "progress");
+  return <div><button id="cancel">Annuler</button></div>;
+};
+/** Rendu, puis ce qui suit la disparition d'une progression */
+const settle = async (node: ReactNode) => {
+  render(node);
+  await act(async () => undefined);
+};
+
+describe("derrière une progression bloquante", () => {
+  const setup = () => {
+    const install = vi.fn(async () => undefined);
+    const relaunch = vi.fn(async () => undefined);
+    const updater = createUpdater({
+      name: "Glypho", version: async () => "1.0.0", identifier: async () => "io.github.aervorn.glypho", dev: false, language: () => "fr", notify: () => undefined,
+      backend: { check: async () => ({ version: "1.1.0", notes: "" }), install, relaunch },
+    });
+    // Jamais redessinée par l'app : seul le paquet peut la mettre à jour
+    const dialog = <UpdateDialog updater={updater} />;
+    return { updater, install, relaunch, layers: (busy: boolean) => <>{dialog}{busy && <Progress />}</> };
+  };
+  const box = () => host.querySelector(".updates-backdrop")!;
+  const main = () => box().querySelector(".primary");
+
+  it("fenêtre de mise à jour ouverte avant la tâche : inerte, puis le clavier revient sur son bouton", async () => {
+    const { updater, layers } = setup();
+    const stop = updater.start();
+    await settle(layers(false));
+    await act(async () => updater.check("request"));
+    expect(box().hasAttribute("inert")).toBe(false);
+    expect(document.activeElement).toBe(main());
+    await settle(layers(true));
+    expect(box().hasAttribute("inert")).toBe(true);
+    expect(document.activeElement).toBe(document.body);
+    host.querySelector<HTMLElement>("#cancel")!.focus();
+    await settle(layers(false));
+    expect(box().hasAttribute("inert")).toBe(false);
+    expect(document.activeElement).toBe(main());
+    escape();
+    expect(updater.getState().dialogOpen).toBe(false);
+    stop();
+  });
+
+  it("fenêtre de mise à jour ouverte pendant la tâche : elle ne prend pas le clavier", async () => {
+    const { updater, layers } = setup();
+    const stop = updater.start();
+    await settle(layers(true));
+    const cancel = host.querySelector<HTMLElement>("#cancel")!;
+    cancel.focus();
+    await act(async () => updater.check("request"));
+    expect(box().hasAttribute("inert")).toBe(true);
+    expect(document.activeElement).toBe(cancel);
+    await settle(layers(false));
+    expect(document.activeElement).toBe(main());
+    stop();
+  });
+
+  it("boîte et réglages : inertes, puis le clavier revient où il était", async () => {
+    const layers = (busy: boolean) => <><Settings onClose={() => undefined} /><Backdrop onClose={() => undefined}><button id="delete">Supprimer</button></Backdrop>{busy && <Progress />}</>;
+    await settle(layers(false));
+    host.querySelector<HTMLElement>("#delete")!.focus();
+    await settle(layers(true));
+    expect(host.querySelectorAll(".backdrop[inert], .settings-page[inert]").length).toBe(2);
+    expect(document.activeElement).toBe(document.body);
+    await settle(layers(false));
+    expect(host.querySelectorAll("[inert]").length).toBe(0);
+    expect(document.activeElement?.id).toBe("delete");
+  });
+
+  it("la relance attend la fin de la tâche, même si deux tâches s'enchaînent", async () => {
+    vi.useFakeTimers();
+    const { updater, install, relaunch, layers } = setup();
+    const stop = updater.start();
+    await settle(layers(true));
+    await act(async () => updater.check("request"));
+    await act(async () => void updater.install());
+    expect(install).toHaveBeenCalledTimes(1);
+    await settle(layers(false));
+    await act(async () => vi.advanceTimersByTimeAsync(200));
+    await settle(layers(true));
+    await act(async () => vi.advanceTimersByTimeAsync(5000));
+    expect(relaunch).not.toHaveBeenCalled();
+    await settle(layers(false));
+    await act(async () => vi.advanceTimersByTimeAsync(600));
+    expect(relaunch).toHaveBeenCalledTimes(1);
+    stop();
+    vi.useRealTimers();
   });
 });
 

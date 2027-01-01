@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { errorText } from "../errors";
+import { progressOver } from "../escape";
 import { hideToast, showToast } from "../toast";
 import type { FoundUpdate, UpdateBackend } from "./backend";
 import { updateReason } from "./errors";
@@ -228,6 +229,8 @@ export function createUpdater(options: UpdaterOptions): Updater {
       set({ phase: "idle", percent: null });
       notify(texts().relaunchError(name, reason));
     };
+    // Une tâche longue a pu commencer pendant le téléchargement : la relance la couperait
+    await progressOver();
     try {
       await options.beforeRelaunch?.();
     } catch (e) {

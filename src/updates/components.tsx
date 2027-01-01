@@ -1,5 +1,6 @@
+import { useRef } from "react";
 import { RefreshCw } from "lucide-react";
-import { useEscape } from "../escape";
+import { useEscape, useInertBehindProgress } from "../escape";
 import { SettingRow, SettingsSection, Switch } from "../settings";
 import { UpdateNotes } from "../UpdateNotes";
 import { updateLang } from "./texts";
@@ -39,13 +40,16 @@ export function UpdateDialog({ updater }: { updater: Updater }) {
   const { found, current, installed, dialogOpen } = useUpdater(updater);
   const open = dialogOpen && !!found;
 
+  const box = useRef<HTMLDivElement>(null);
+  const main = useRef<HTMLButtonElement>(null);
   useEscape(open && updater.closeDialog, "update");
+  useInertBehindProgress(box, open, main);
 
   if (!dialogOpen || !found) return null;
   const t = updater.texts();
   const title = installed ? t.installedTitle : t.title;
   return (
-    <div className="updates-backdrop" onMouseDown={(e) => e.target === e.currentTarget && updater.closeDialog()}>
+    <div className="updates-backdrop" ref={box} onMouseDown={(e) => e.target === e.currentTarget && updater.closeDialog()}>
       <div className="updates-dialog" role="dialog" aria-modal="true" aria-label={title}>
         <h2>{title}</h2>
         <p>{installed ? t.installedMessage(updater.name, found.version) : t.message(updater.name, found.version, current || "?")}</p>
@@ -54,7 +58,7 @@ export function UpdateDialog({ updater }: { updater: Updater }) {
           <button type="button" className="button" onClick={updater.closeDialog}>
             {t.later}
           </button>
-          <button type="button" className="button primary" autoFocus onClick={() => void updater.install()}>
+          <button type="button" className="button primary" ref={main} onClick={() => void updater.install()}>
             {installed ? t.relaunch(updater.name) : t.install}
           </button>
         </div>

@@ -23,6 +23,7 @@ Une app nouvelle part du dépôt modèle `Aervorn/aervorn-app-template`. Une app
 - **Fenêtre** : version proposée, version installée, notes de version (`UpdateNotes`), « Plus tard » et « Installer et relancer ». Échap ou un clic à côté la ferment.
 - **Installation** : la fenêtre se ferme, la ligne et le bouton des Réglages montrent « Téléchargement… 40 % » puis « Installation… » et ne répondent plus. En cas d'échec, un toast donne la cause et la mise à jour reste proposée.
 - **Relance annulée** : si la mise à jour est installée mais que l'app n'a pas pu se relancer, la ligne et le bouton des Réglages deviennent « Relancer X », et la fenêtre « Mise à jour installée ». Le message donne la cause, puis dit de cliquer sur « Relancer X ». Rien n'est retéléchargé, et la recherche s'arrête jusqu'à la relance.
+- **Tâche longue en cours** (progression bloquante) : l'app attend sa fin avant de se relancer.
 - **Après la relance**, l'app revient au premier plan. Tauri seul la laisse derrière les autres fenêtres : voir `relaunch.rs` dans la section « Côté Rust » de `README.md`.
 - **Barre latérale réduite en icônes** (Nuvora seulement) : `UpdateRow` n'y est pas. Un point de 7 px en `var(--accent)`, en haut à droite de l'icône Réglages, signale une version trouvée, en cours d'installation ou à relancer (`found` ou `installed`). L'infobulle de l'icône est complétée par `availableRow(version)`, ou `relaunch(nom)` s'il ne reste qu'à relancer. Le clic ouvre les Réglages, comme d'habitude.
 - **Section des Réglages** : toujours la dernière. Repliée, elle affiche la version, ou « Mise à jour x » si une version est trouvée.
@@ -40,7 +41,7 @@ Une app nouvelle part du dépôt modèle `Aervorn/aervorn-app-template`. Une app
 - Confirmation brève (« Copié », « Sauvegarde faite ») : toast (`showToast`), en bas au centre.
 - Boîte de dialogue : seulement pour confirmer une suppression ou proposer une mise à jour.
 - Un clic à côté d'une boîte de dialogue la ferme, à l'appui et sur le fond seulement : utiliser `Backdrop`. Avec `onClick`, sélectionner le texte d'un champ et relâcher hors de la boîte la fermerait.
-- **Échap** ferme seulement ce qui est au-dessus : menu, puis fenêtre de mise à jour, puis boîte, puis écran. Une progression qui bloque l'app retient la touche. Une boîte qui ne peut pas se fermer garde la touche pour elle.
+- **Échap** ferme seulement ce qui est au-dessus : menu, puis fenêtre de mise à jour, puis boîte, puis écran. Une progression qui bloque l'app retient la touche, et ce qui est derrière ne répond plus, ni au clavier ni au clic. Une boîte qui ne peut pas se fermer garde la touche pour elle.
 - Jamais de `String(e)` affiché tel quel : passer par `errorText`.
 
 **Fenêtre À propos** : 380 px, titre de 26 px, bloc « Tes données restent sur ton Mac » avec un texte **exact** sur ce que l'app envoie (ou non) sur Internet, crédits, lien vers le code source. Ce texte cite **GitHub**, contacté pour les mises à jour, et chaque autre service contacté ; il change en même temps que l'app.

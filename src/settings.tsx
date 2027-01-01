@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { ChevronRight, type LucideIcon } from "lucide-react";
-import { useEscape } from "./escape";
+import { useEscape, useInertBehindProgress } from "./escape";
 
 export interface SettingsPageProps {
   /** « Réglages », dans la langue de l'app. */
@@ -17,9 +17,11 @@ export interface SettingsPageProps {
 /** Écran des Réglages complet : en-tête qui déplace la fenêtre, « Terminé », Échap, et la colonne de sections qui défile.
  *  À placer dans un conteneur flex en colonne, à la place du contenu de l'app. */
 export function SettingsPage({ title, done, onClose, windowButtons = false, children }: SettingsPageProps) {
+  const page = useRef<HTMLDivElement>(null);
   useEscape(onClose, "screen");
+  useInertBehindProgress(page);
   return (
-    <div className="settings-page">
+    <div className="settings-page" ref={page}>
       <header className={`settings-page-header${windowButtons ? " window-buttons" : ""}`} data-tauri-drag-region>
         <h1 data-tauri-drag-region>{title}</h1>
         <button type="button" className="button" onClick={onClose}>

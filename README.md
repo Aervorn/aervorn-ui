@@ -22,7 +22,7 @@ Langage visuel commun des apps macOS Aervorn (Navloom, Nuvora, Flux, Glypho, Ves
 ## Utilisation dans une app
 
 ```json
-"dependencies": { "aervorn-ui": "github:Aervorn/aervorn-ui#v0.3.7" }
+"dependencies": { "aervorn-ui": "github:Aervorn/aervorn-ui#v0.3.8" }
 ```
 
 ```css
@@ -89,7 +89,11 @@ import { Segmented, SettingRow, SettingsGroup, SettingsPage, SettingsSection, Sw
 Échap ferme seulement ce qui est au-dessus, même si cela refuse de se fermer. `Backdrop`, `SettingsPage` et `UpdateDialog` s'en occupent : une app n'ajoute aucun écouteur pour eux.
 
 - Menu, aperçu, formulaire ouvert dans un écran : `useEscape(onClose)`, ou `useEscape(onClose, "menu")` pour un menu. Fermé : `useEscape(open && close)`.
-- Progression qui bloque l'app : `useEscape(() => undefined, "progress")`. Échap ne ferme alors ni elle, ni ce qui est derrière, fenêtre de mise à jour comprise.
+- Progression qui bloque l'app : `useEscape(() => undefined, "progress")`. Échap ne ferme alors ni elle, ni ce qui est derrière. Tant qu'elle est affichée :
+  - `Backdrop`, `SettingsPage` et `UpdateDialog` restent visibles derrière, sans clavier ni clic (`inert`). Le clavier leur revient à la fin. L'app n'a rien à ajouter ;
+  - une mise à jour déjà installée attend la fin de la tâche pour relancer l'app ;
+  - le contenu propre à l'app (liste, grille, raccourcis) n'est **pas** couvert : c'est à elle de l'ignorer pendant la tâche ;
+  - une confirmation (`Backdrop`) ne peut pas s'ouvrir au-dessus d'elle.
 - Niveaux, du dessous vers le dessus : `screen`, `dialog` (par défaut), `update` (réservé à `UpdateDialog`), `progress`, `menu`.
 - Champ qui se sert d'Échap (renommer, enregistrer un raccourci, vider une recherche) : `e.preventDefault()` dans son `onKeyDown`, sinon la touche ferme aussi ce qui l'entoure.
 - Un écouteur d'Échap posé sur `window` ne reçoit la touche que si rien n'est ouvert.
@@ -156,7 +160,7 @@ Puis, dans l'interface :
 Ces composants se redessinent avec leur parent : il doit suivre la langue (`useTranslation`).
 
 Options utiles à certaines apps :
-- `beforeRelaunch` : à faire avant la relance (Nuvora y enregistre le canvas ouvert). Une erreur annule la relance ; son message s'affiche tel quel, et l'app propose « Relancer X » sans retélécharger.
+- `beforeRelaunch` : à faire avant la relance, une fois finie une éventuelle progression bloquante (Nuvora y enregistre le canvas ouvert). Une erreur annule la relance ; son message s'affiche tel quel, et l'app propose « Relancer X » sans retélécharger.
 - `previousAuto` : l'ancien réglage de recherche automatique, repris une seule fois.
 - `backend` : des commandes Rust à la place des plugins (`check`, `install`, `relaunch`). La recherche est limitée à 30 s, les erreurs du plugin sont renvoyées telles quelles (la bibliothèque les reconnaît et les traduit), et l'installation ne relance pas l'app : c'est une commande à part.
 - `notify` et `clearNotify` : afficher et retirer les messages brefs ailleurs que dans le toast commun. À fournir ensemble.
