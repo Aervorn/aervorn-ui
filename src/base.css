@@ -281,6 +281,15 @@ textarea {
   flex: 1 0 100%;
 }
 
+/* Un champ atteint avec Tab s'arrête au-dessus des boutons, pas derrière ; le bandeau compte pour trois lignes */
+.dialog:has(> .dialog-actions) {
+  scroll-padding-bottom: 72px;
+}
+
+.dialog:has(> .dialog-actions > .message-banner) {
+  scroll-padding-bottom: 160px;
+}
+
 /* Fenêtre À propos : même gabarit dans toutes les apps (380 px) */
 .dialog.about-dialog {
   width: 380px;
