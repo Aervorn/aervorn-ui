@@ -19,7 +19,7 @@ Langage visuel commun des apps macOS Aervorn (Navloom, Nuvora, Flux, Glypho, Ves
 ## Utilisation dans une app
 
 ```json
-"dependencies": { "aervorn-ui": "github:Aervorn/aervorn-ui#v0.3.2" }
+"dependencies": { "aervorn-ui": "github:Aervorn/aervorn-ui#v0.3.3" }
 ```
 
 ```css
@@ -62,7 +62,7 @@ import { Segmented, SettingRow, SettingsGroup, SettingsList, SettingsSection, Sw
 
 - `id` : nom stable, unique dans l'app. L'état ouvert ou replié est retenu dans `localStorage` (`settings-section:<id>`) ; `updates` est pris par `UpdateSettings`.
 - `reveal` : déplie la section et la fait défiler à l'écran, pour un menu qui mène droit à elle (« Filtres… »). À `true` seulement dans ce cas, pas à l'ouverture normale des réglages.
-- `tint` : `blue` (par défaut), `purple` ou `green`.
+- `tint` : `blue` (par défaut), `purple`, `orange`, `pink`, `yellow`, `teal`, `brown`, `gray`, `red` ou `green`. Le choix par sujet est dans `DESIGN.md`.
 - Commandes possibles dans une ligne : `Segmented`, `Switch`, `Select`, un champ de texte (`<input>`) ou un `.button`.
 - `Select` et `Checklist` prennent leurs choix sous la même forme que `Segmented` (`[valeur, libellé]`, texte ou nombre). `Select` a une variante `wide` (340 px au lieu de 190) pour les libellés longs. `Checklist` se place directement dans la section, pas dans un `SettingRow`.
 - **Une section repliée retire son contenu** : ce qui y est chargé ou saisi est perdu, et le résumé ne peut pas s'en servir. Les données utiles au résumé se chargent hors de la section, par exemple dans un hook appelé par l'écran des Réglages.

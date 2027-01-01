@@ -6,7 +6,18 @@ export function SettingsList({ children }: { children: ReactNode }) {
   return <div className="settings-list">{children}</div>;
 }
 
-const TINTS = { blue: "var(--settings-blue)", purple: "var(--settings-purple)", green: "var(--settings-green)" };
+const TINTS = {
+  blue: "var(--settings-blue)",
+  purple: "var(--settings-purple)",
+  green: "var(--settings-green)",
+  orange: "var(--settings-orange)",
+  pink: "var(--settings-pink)",
+  yellow: "var(--settings-yellow)",
+  teal: "var(--settings-teal)",
+  brown: "var(--settings-brown)",
+  red: "var(--settings-red)",
+  gray: "var(--settings-gray)",
+};
 const storageKey = (id: string) => `settings-section:${id}`;
 
 function savedOpen(id: string, fallback: boolean) {
@@ -23,6 +34,7 @@ export interface SettingsSectionProps {
   id: string;
   icon: LucideIcon;
   title: string;
+  /** Une couleur différente par section ; choix par sujet dans DESIGN.md. */
   tint?: keyof typeof TINTS;
   /** Valeurs essentielles, lisibles section repliée (« Sombre · Français »). */
   summary?: ReactNode;

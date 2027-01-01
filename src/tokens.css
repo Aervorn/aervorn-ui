@@ -89,9 +89,16 @@
   color-scheme: dark;
 }
 
-/* Teintes des icônes des sections des Réglages (`SettingsSection` : bleu, violet, vert) */
+/* Teintes des icônes des sections des Réglages (`tint` de `SettingsSection`) ; choix par sujet dans DESIGN.md */
 :root {
   --settings-blue: light-dark(#1f6fd6, #4d9bff);
   --settings-purple: light-dark(#8a3fd1, #b07cf2);
   --settings-green: light-dark(#2a9449, #4cc36d);
+  --settings-orange: light-dark(#cc5500, #ff8a1f);
+  --settings-pink: light-dark(#c9277a, #f472b6);
+  --settings-yellow: light-dark(#946f00, #e8c33a);
+  --settings-teal: light-dark(#0b7f93, #3cc4d6);
+  --settings-brown: light-dark(#85522f, #bf8a66);
+  --settings-red: light-dark(#cf2230, #ff6961);
+  --settings-gray: light-dark(#5b6b80, #93a4ba);
 }

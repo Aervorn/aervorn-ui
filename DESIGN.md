@@ -46,6 +46,22 @@ Une app nouvelle part du dépôt modèle `Aervorn/aervorn-app-template`. Une app
 
 **Réglages** : écran (pas une fenêtre modale), **une seule colonne** centrée (720 px au plus) de sections dépliables. Tout vient d'`aervorn-ui` (`SettingsList`, `SettingsSection`, `SettingRow`…) ; une app n'en refait pas le style.
 - **Section** : icône Lucide de 17 px teintée, titre, et à droite un **résumé** des valeurs essentielles quand elle est repliée. Plusieurs peuvent être ouvertes à la fois, et l'app retient lesquelles. À la première ouverture, seule la première section est dépliée.
+- **Couleur des icônes** : une par section, sans répétition dans un même écran. Un même sujet garde la même couleur dans toutes les apps :
+
+  | `tint` | Sujet |
+  | --- | --- |
+  | `blue` | Général, Apparence |
+  | `purple` | Lecture, affichage |
+  | `orange` | Le cœur de l'app (Flux, Archivage…) |
+  | `pink` | Filtres, vidéos ou autre sujet propre à l'app |
+  | `yellow` | Notifications, alertes, vérifications |
+  | `teal` | Synchronisation, capture, lien avec d'autres apps |
+  | `brown` | Sauvegarde |
+  | `gray` | Import et export, avancé |
+  | `red` | Zone de danger, rien d'autre |
+  | `green` | Mises à jour, rien d'autre (posé par `UpdateSettings`) |
+
+  Si deux sections d'une app tombent sur la même couleur, la moins importante prend une couleur libre.
 - **Une ligne par réglage** : nom à gauche, commande à droite. Aide facultative sous le nom, en une phrase courte ; elle dit ce que le nom ne dit pas déjà. Une section longue se découpe avec `SettingsGroup`.
 - **Oui ou non** : un interrupteur (`Switch`), pas une case à cocher ; les cases restent pour cocher plusieurs éléments d'une liste (`Checklist`). **Deux à quatre choix courts** : `Segmented`. **Au-delà** : une liste déroulante (`Select`), pas une grille de cartes ni une longue liste.
 - **Mises à jour** : dernière section.
