@@ -72,6 +72,11 @@
   --shadow-float:
     0 1px 2px light-dark(rgba(0, 0, 0, 0.06), rgba(0, 0, 0, 0.3)),
     0 8px 24px light-dark(rgba(0, 0, 0, 0.08), rgba(0, 0, 0, 0.35));
+  /* Ordre d'affichage (`z-index`) : boîtes de dialogue, fenêtre de mise à jour, toasts, menus */
+  --z-dialog: 90;
+  --z-update: 92;
+  --z-toast: 95;
+  --z-menu: 100;
   --backdrop: light-dark(rgba(0, 0, 0, 0.18), rgba(0, 0, 0, 0.45));
   --shadow-menu:
     0 0 0 0.5px light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.08)),

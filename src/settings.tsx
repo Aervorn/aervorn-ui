@@ -123,13 +123,15 @@ export interface SegmentedProps<T extends string | number> {
   value: T;
   options: readonly (readonly [value: T, label: string])[];
   disabled?: boolean;
+  /** Toute la largeur disponible, en parts égales : hors d'une ligne de réglage (panneau, fenêtre). */
+  fill?: boolean;
   onChange: (value: T) => void;
 }
 
 /** Choix exclusif entre quelques options courtes ; au-delà de quatre, une liste déroulante. */
-export function Segmented<T extends string | number>({ label, value, options, disabled, onChange }: SegmentedProps<T>) {
+export function Segmented<T extends string | number>({ label, value, options, disabled, fill, onChange }: SegmentedProps<T>) {
   return (
-    <div className="segmented" role="group" aria-label={label}>
+    <div className={`segmented${fill ? " fill" : ""}`} role="group" aria-label={label}>
       {options.map(([v, text]) => (
         <button key={v} type="button" className={v === value ? "selected" : ""} aria-pressed={v === value} disabled={disabled} onClick={() => onChange(v)}>
           {text}

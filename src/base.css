@@ -118,6 +118,24 @@ textarea {
   opacity: 0.5;
 }
 
+/* Bouton en forme de lien, dans une phrase ou à côté d'un texte (« Activer », « Actualiser ») */
+.link-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--accent);
+}
+
+.link-button:hover:not(:disabled) {
+  text-decoration: underline;
+}
+
+.link-button:disabled {
+  opacity: 0.5;
+}
+
 /* Sélecteur segmenté : choix exclusif entre quelques boutons à texte (Apparence : Système / Clair / Sombre).
    <div className="segmented" role="group"> avec un <button className="selected"> pour le choix actif. */
 .segmented {
@@ -147,6 +165,19 @@ textarea {
   box-shadow: var(--shadow-segment);
   font-weight: 600;
   color: var(--text);
+}
+
+/* Toute la largeur disponible, en parts égales */
+.segmented.fill {
+  width: 100%;
+  flex-shrink: 1;
+}
+
+.segmented.fill button {
+  flex: 1;
+  min-width: 0;
+  padding-inline: 8px;
+  white-space: nowrap;
 }
 
 .segmented button:disabled {
@@ -188,7 +219,7 @@ textarea {
 .backdrop {
   position: fixed;
   inset: 0;
-  z-index: 90;
+  z-index: var(--z-dialog);
   display: grid;
   place-items: center;
   background: var(--backdrop);
@@ -290,7 +321,7 @@ textarea {
   position: fixed;
   bottom: 20px;
   left: 50%;
-  z-index: 95;
+  z-index: var(--z-toast);
   max-width: 70vw;
   padding: 9px 16px;
   transform: translateX(-50%);
@@ -377,7 +408,7 @@ button.updates-row.available:not(:disabled):hover {
 .updates-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 90;
+  z-index: var(--z-update);
   display: flex;
   align-items: center;
   justify-content: center;

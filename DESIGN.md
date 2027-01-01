@@ -42,7 +42,7 @@ Une app nouvelle part du dépôt modèle `Aervorn/aervorn-app-template`. Une app
 - Un clic à côté d'une boîte de dialogue la ferme, à l'appui et sur le fond seulement : utiliser `Backdrop`. Avec `onClick`, sélectionner le texte d'un champ et relâcher hors de la boîte la fermerait.
 - Jamais de `String(e)` affiché tel quel : passer par `errorText`.
 
-**Fenêtre À propos** : 380 px, titre de 26 px, bloc « Tes données restent sur ton Mac » avec un texte **exact** sur ce que l'app envoie (ou non) sur Internet, crédits, lien vers le code source.
+**Fenêtre À propos** : 380 px, titre de 26 px, bloc « Tes données restent sur ton Mac » avec un texte **exact** sur ce que l'app envoie (ou non) sur Internet, crédits, lien vers le code source. Ce texte cite **GitHub**, contacté pour les mises à jour, et chaque autre service contacté ; il change en même temps que l'app.
 
 **Réglages** : écran (pas une fenêtre modale), **une seule colonne** centrée (720 px au plus) de sections dépliables. Tout vient d'`aervorn-ui` (`SettingsList`, `SettingsSection`, `SettingRow`…) ; une app n'en refait pas le style.
 - **Section** : icône Lucide de 17 px teintée, titre, et à droite un **résumé** des valeurs essentielles quand elle est repliée. Plusieurs peuvent être ouvertes à la fois, et l'app retient lesquelles. À la première ouverture, seule la première section est dépliée.
@@ -71,7 +71,7 @@ Une app nouvelle part du dépôt modèle `Aervorn/aervorn-app-template`. Une app
 
 Choix de la police : liste des polices installées + une phrase d'exemple dessous, sans texte d'aide. Apparence (Système / Clair / Sombre) et Langue (Système / Français / English) : sélecteurs `Segmented`, jamais une liste déroulante ; le premier choix s'appelle « Système » dans les deux.
 
-**Boutons** : 28 px de haut, 12 px de marge latérale, variantes `.button`, `.primary`, `.danger`, `.plain`. **Menus contextuels** : 210 px de large, 4 px de marge intérieure.
+**Boutons** : 28 px de haut, 12 px de marge latérale, variantes `.button`, `.primary`, `.danger`, `.plain`. Action légère à côté d'un texte (« Activer », « Actualiser ») : `.link-button`. **Menus contextuels** : 210 px de large, 4 px de marge intérieure.
 
 **Couleurs sémantiques propres à une app** (Echo et Ferry dans Navloom, par exemple) : des variables dans le `tokens.css` de l'app, pas dans `aervorn-ui`.
 

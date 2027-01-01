@@ -20,7 +20,7 @@ Langage visuel commun des apps macOS Aervorn (Navloom, Nuvora, Flux, Glypho, Ves
 ## Utilisation dans une app
 
 ```json
-"dependencies": { "aervorn-ui": "github:Aervorn/aervorn-ui#v0.3.4" }
+"dependencies": { "aervorn-ui": "github:Aervorn/aervorn-ui#v0.3.5" }
 ```
 
 ```css
@@ -64,7 +64,7 @@ import { Segmented, SettingRow, SettingsGroup, SettingsList, SettingsSection, Sw
 - `id` : nom stable, unique dans l'app. L'état ouvert ou replié est retenu dans `localStorage` (`settings-section:<id>`) ; `updates` est pris par `UpdateSettings`.
 - `reveal` : déplie la section et la fait défiler à l'écran, pour un menu qui mène droit à elle (« Filtres… »). À `true` seulement dans ce cas, pas à l'ouverture normale des réglages.
 - `tint` : `blue` (par défaut), `purple`, `orange`, `pink`, `yellow`, `teal`, `brown`, `gray`, `red` ou `green`. Le choix par sujet est dans `DESIGN.md`.
-- Commandes possibles dans une ligne : `Segmented`, `Switch`, `Select`, un champ de texte (`<input>`) ou un `.button`. `Segmented`, `Select` et `Switch` acceptent `disabled`.
+- Commandes possibles dans une ligne : `Segmented`, `Switch`, `Select`, un champ de texte (`<input>`) ou un `.button`. `Segmented`, `Select` et `Switch` acceptent `disabled`. Hors d'une ligne (panneau, fenêtre), `<Segmented fill>` prend toute la largeur.
 - `danger` : section des suppressions définitives (bordure, titre et icône rouges, sans `tint` à donner).
 - `<StatusPill tone="success">Installé</StatusPill>` : état en lecture seule, à droite d'une ligne. `tone` : `success`, `warning`, `danger` ou `neutral` (par défaut).
 - Résumé ou aide à signaler : `<span className="warning-text">` (à régler) ou `<span className="error-text">` (échec).
@@ -80,6 +80,17 @@ import { Segmented, SettingRow, SettingsGroup, SettingsList, SettingsSection, Sw
 ```
 
 `Backdrop` fournit le fond et la fermeture au clic à côté ; la classe `.dialog` reste celle de l'app. Pour empêcher la fermeture pendant une opération : `onClose={() => !busy && setOpen(false)}`.
+
+Ordre d'affichage, du dessous vers le dessus. Une app utilise ces variables, sans écrire le nombre :
+
+| Variable | Valeur | Élément |
+| --- | --- | --- |
+| `--z-dialog` | 90 | Boîtes de dialogue (`Backdrop`) |
+| `--z-update` | 92 | Fenêtre de mise à jour |
+| `--z-toast` | 95 | Toasts |
+| `--z-menu` | 100 | Menus contextuels de l'app |
+
+Le contenu ordinaire de l'app reste sous 90.
 
 ## Mises à jour
 
