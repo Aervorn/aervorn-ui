@@ -1,12 +1,12 @@
 export { Backdrop } from "./Backdrop";
 export { DropZone } from "./DropZone";
-export { useEscape } from "./escape";
+export { dialogShown, useEscape } from "./escape";
 export type { EscapeLevel } from "./escape";
 export { Keys } from "./Keys";
 export { hideToast, Toaster, showToast } from "./toast";
 export { errorText } from "./errors";
-export { Checklist, Segmented, Select, SettingRow, SettingsGroup, SettingsList, SettingsPage, SettingsSection, StatusPill, Switch } from "./settings";
-export type { ChecklistProps, SegmentedProps, SelectProps, SettingsPageProps, SettingsSectionProps, SwitchProps } from "./settings";
+export { Checklist, NumberField, Segmented, Select, SettingRow, SettingsGroup, SettingsList, SettingsPage, SettingsSection, StatusPill, Switch } from "./settings";
+export type { ChecklistProps, NumberFieldProps, SegmentedProps, SelectProps, SettingsPageProps, SettingsSectionProps, SwitchProps } from "./settings";
 export { UpdateNotes } from "./UpdateNotes";
 export * from "./updates";
 export { UpdateDialog, UpdateRow, UpdateSettings } from "./updates/components";

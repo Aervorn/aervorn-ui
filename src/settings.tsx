@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { ChevronRight, type LucideIcon } from "lucide-react";
-import { useEscape, useInertBehindProgress } from "./escape";
+import { useLayer } from "./escape";
 
 export interface SettingsPageProps {
   /** « Réglages », dans la langue de l'app. */
@@ -10,16 +10,17 @@ export interface SettingsPageProps {
   onClose: () => void;
   /** Sans barre latérale, les boutons rouge, jaune et vert de la fenêtre sont par-dessus l'en-tête : leur laisse la place. */
   windowButtons?: boolean;
+  /** Une action des Réglages a échoué : bandeau sous l'en-tête, visible sections repliées et page défilée. Vide : rien. */
+  error?: ReactNode;
   /** Les sections (`SettingsSection`, puis `UpdateSettings`). */
   children: ReactNode;
 }
 
 /** Écran des Réglages complet : en-tête qui déplace la fenêtre, « Terminé », Échap, et la colonne de sections qui défile.
  *  À placer dans un conteneur flex en colonne, à la place du contenu de l'app. */
-export function SettingsPage({ title, done, onClose, windowButtons = false, children }: SettingsPageProps) {
+export function SettingsPage({ title, done, onClose, windowButtons = false, error, children }: SettingsPageProps) {
   const page = useRef<HTMLDivElement>(null);
-  useEscape(onClose, "screen");
-  useInertBehindProgress(page);
+  useLayer(onClose, "screen", page);
   return (
     <div className="settings-page" ref={page}>
       <header className={`settings-page-header${windowButtons ? " window-buttons" : ""}`} data-tauri-drag-region>
@@ -28,6 +29,11 @@ export function SettingsPage({ title, done, onClose, windowButtons = false, chil
           {done}
         </button>
       </header>
+      {error && (
+        <div className="settings-page-error" role="alert">
+          {error}
+        </div>
+      )}
       <div className="settings-page-body">
         <SettingsList>{children}</SettingsList>
       </div>
@@ -172,6 +178,41 @@ export function Segmented<T extends string | number>({ label, value, options, di
         </button>
       ))}
     </div>
+  );
+}
+
+export interface NumberFieldProps {
+  /** Nom lu par VoiceOver : le même que celui de la ligne. */
+  label: string;
+  value: number;
+  min: number;
+  max: number;
+  disabled?: boolean;
+  /** Reçoit seulement des nombres entiers entre `min` et `max`, à chaque frappe valable. */
+  onChange: (value: number) => void;
+}
+
+/** Petit nombre entier (64 px). Le champ peut être vidé avant de retaper ; une saisie refusée laisse place à `value` en le quittant. */
+export function NumberField({ label, value, min, max, disabled, onChange }: NumberFieldProps) {
+  const [draft, setDraft] = useState<string | null>(null);
+  return (
+    <input
+      type="number"
+      className="number-field"
+      aria-label={label}
+      min={min}
+      max={max}
+      disabled={disabled}
+      value={draft ?? value}
+      onBlur={() => setDraft(null)}
+      onChange={(e) => {
+        const text = e.target.value;
+        setDraft(text);
+        const next = Number(text);
+        // Vide vaudrait 0
+        if (text !== "" && Number.isInteger(next) && next >= min && next <= max && next !== value) onChange(next);
+      }}
+    />
   );
 }
 

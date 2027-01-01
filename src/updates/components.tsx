@@ -1,6 +1,6 @@
 import { useRef } from "react";
 import { RefreshCw } from "lucide-react";
-import { useEscape, useInertBehindProgress } from "../escape";
+import { useLayer } from "../escape";
 import { SettingRow, SettingsSection, Switch } from "../settings";
 import { UpdateNotes } from "../UpdateNotes";
 import { updateLang } from "./texts";
@@ -42,8 +42,7 @@ export function UpdateDialog({ updater }: { updater: Updater }) {
 
   const box = useRef<HTMLDivElement>(null);
   const main = useRef<HTMLButtonElement>(null);
-  useEscape(open && updater.closeDialog, "update");
-  useInertBehindProgress(box, open, main);
+  useLayer(open && updater.closeDialog, "update", box, main);
 
   if (!dialogOpen || !found) return null;
   const t = updater.texts();

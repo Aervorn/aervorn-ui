@@ -223,6 +223,8 @@ textarea {
   display: grid;
   place-items: center;
   background: var(--backdrop);
+  /* Prend le clavier à l'ouverture, sans contour */
+  outline: 0;
 }
 
 /* Fenêtre À propos : même gabarit dans toutes les apps (380 px) ; la classe `.dialog` reste celle de l'app */
@@ -518,6 +520,24 @@ button.updates-row.available:not(:disabled):hover {
   font-weight: 600;
 }
 
+/* Hors de la partie qui défile ; même largeur que la colonne de sections (720 px) */
+.settings-page-error {
+  flex: none;
+  width: calc(100% - 48px);
+  max-width: 720px;
+  max-height: 30%;
+  margin: 12px auto 0;
+  padding: 10px 14px;
+  overflow-y: auto;
+  border: 1px solid color-mix(in srgb, var(--danger) 35%, transparent);
+  border-radius: var(--radius-m);
+  background: color-mix(in srgb, var(--danger) 10%, transparent);
+  line-height: 1.45;
+  color: var(--danger);
+  -webkit-user-select: text;
+  user-select: text;
+}
+
 .settings-page-body {
   flex: 1;
   min-height: 0;
@@ -692,6 +712,17 @@ button.updates-row.available:not(:disabled):hover {
 
 .setting-row input:is(:not([type]), [type="text"], [type="number"], [type="url"], [type="password"]):focus {
   border-color: var(--accent);
+}
+
+.setting-row input.number-field {
+  flex: none;
+  width: 64px;
+  padding: 0 4px 0 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.setting-row input:disabled {
+  opacity: 0.5;
 }
 
 .settings-checklist {

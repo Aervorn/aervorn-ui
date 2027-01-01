@@ -3,9 +3,9 @@ import { act, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Backdrop } from "../src/Backdrop";
-import { useEscape } from "../src/escape";
-import { SettingsPage } from "../src/settings";
-import { createUpdater, UpdateDialog } from "../src";
+import { dialogShown, useEscape } from "../src/escape";
+import { NumberField, SettingsPage } from "../src/settings";
+import { createUpdater, showToast, Toaster, UpdateDialog } from "../src";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 let root: Root;
@@ -186,7 +186,9 @@ describe("derrière une progression bloquante", () => {
     expect(host.querySelectorAll(".backdrop[inert], .settings-page[inert]").length).toBe(2);
     expect(document.activeElement).toBe(document.body);
     await settle(layers(false));
-    expect(host.querySelectorAll("[inert]").length).toBe(0);
+    // Les réglages restent inactifs : la boîte est encore ouverte devant eux
+    expect(host.querySelector(".backdrop")!.hasAttribute("inert")).toBe(false);
+    expect(host.querySelector(".settings-page")!.hasAttribute("inert")).toBe(true);
     expect(document.activeElement?.id).toBe("delete");
   });
 
@@ -209,6 +211,124 @@ describe("derrière une progression bloquante", () => {
     stop();
     vi.useRealTimers();
   });
+});
+
+describe("derrière une boîte", () => {
+  const Box = ({ id, children }: { id: string; children?: ReactNode }) => <Backdrop onClose={() => undefined}><div id={id}><button>OK</button>{children}</div></Backdrop>;
+  const inert = (selector: string) => !!host.querySelector(selector)!.closest("[inert]");
+  const focus = (selector: string) => host.querySelector<HTMLElement>(selector)!.focus();
+
+  it("tout est inactif, même autour de l'écran qui contient la boîte, puis le clavier revient où il était", async () => {
+    const app = (open: boolean) => <div><nav><button id="nav">Menu</button></nav><main><button id="open">Ouvrir</button>{open && <Box id="box" />}</main></div>;
+    await settle(app(false));
+    focus("#open");
+    await settle(app(true));
+    expect([inert("#nav"), inert("#open"), inert("#box")]).toEqual([true, true, false]);
+    expect(document.activeElement?.className).toBe("backdrop");
+    await settle(app(false));
+    expect([inert("#nav"), inert("#open")]).toEqual([false, false]);
+    expect(document.activeElement?.id).toBe("open");
+  });
+
+  it("le champ `autoFocus` garde le clavier, rendu ensuite à ce qui l'avait avant", async () => {
+    const app = (open: boolean) => <><input id="search" />{open && <Backdrop onClose={() => undefined}><input id="name" autoFocus /></Backdrop>}</>;
+    await settle(app(false));
+    focus("#search");
+    await settle(app(true));
+    expect(document.activeElement?.id).toBe("name");
+    await settle(app(false));
+    expect(document.activeElement?.id).toBe("search");
+  });
+
+  it("deux boîtes : seule celle du dessus répond", async () => {
+    const app = (second: boolean) => <><Box id="one" />{second && <Box id="two" />}</>;
+    await settle(app(false));
+    focus("#one button");
+    await settle(app(true));
+    expect([inert("#one"), inert("#two")]).toEqual([true, false]);
+    await settle(app(false));
+    expect(inert("#one")).toBe(false);
+    expect(document.activeElement).toBe(host.querySelector("#one button"));
+  });
+
+  it("un menu ouvert depuis la boîte répond", async () => {
+    const Menu = () => (useEscape(() => undefined, "menu"), <div id="menu" />);
+    await settle(<><Box id="box" /><Menu /></>);
+    expect([inert("#menu"), inert("#box")]).toEqual([false, false]);
+  });
+
+  it("ce qui apparaît ensuite est inactif aussi, sauf un toast", async () => {
+    const app = (late: boolean) => <><Box id="box" />{late && <p id="late" />}<Toaster /></>;
+    await settle(app(false));
+    await settle(app(true));
+    act(() => showToast("Copié"));
+    await act(async () => undefined);
+    expect([inert("#late"), inert(".toast")]).toEqual([true, false]);
+  });
+
+  it("ne bloque rien depuis un écran masqué", async () => {
+    const app = (hidden: boolean) => <><nav id="nav" /><div hidden={hidden}><Box id="box" /></div></>;
+    await settle(app(true));
+    expect([inert("#nav"), dialogShown()]).toEqual([false, false]);
+    await settle(app(false));
+    expect([inert("#nav"), dialogShown()]).toEqual([true, true]);
+  });
+
+  it("garde l'`inert` posé par l'app pendant une progression lancée depuis la boîte", async () => {
+    const app = (busy: boolean, open: boolean) => <><div id="grid" inert={busy} />{open && <Box id="box" />}{busy && <Progress />}</>;
+    await settle(app(false, true));
+    await settle(app(true, true));
+    expect([inert("#grid"), inert("#box"), inert("#cancel")]).toEqual([true, true, false]);
+    await settle(app(true, false));
+    expect(inert("#grid")).toBe(true);
+    await settle(app(false, false));
+    expect(inert("#grid")).toBe(false);
+    // Boîte fermée au moment même où la progression commence
+    await settle(app(false, true));
+    await settle(app(true, false));
+    expect([inert("#grid"), inert("#cancel")]).toEqual([true, false]);
+  });
+
+  it("dialogShown : une boîte ou une progression, pas un écran ni un menu", async () => {
+    const Menu = () => (useEscape(() => undefined, "menu"), null);
+    await settle(<><Settings onClose={() => undefined} /><Menu /></>);
+    expect(dialogShown()).toBe(false);
+    await settle(<Box id="box" />);
+    expect(dialogShown()).toBe(true);
+    await settle(<Progress />);
+    expect(dialogShown()).toBe(true);
+    await settle(null);
+    expect(dialogShown()).toBe(false);
+  });
+});
+
+it("champ de nombre : se vide, refuse ce qui est hors limites, et reprend la valeur en le quittant", () => {
+  const change = vi.fn();
+  render(<NumberField label="À garder" value={20} min={0} max={100} onChange={change} />);
+  const input = host.querySelector("input")!;
+  const type = (text: string) =>
+    act(() => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input, text);
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+  for (const text of ["", "150", "-1", "2.5"]) {
+    type(text);
+    expect(input.value).toBe(text);
+  }
+  expect(change).not.toHaveBeenCalled();
+  type("50");
+  expect(change.mock.calls).toEqual([[50]]);
+  act(() => (input.focus(), input.blur()));
+  expect(input.value).toBe("20");
+});
+
+it("erreur des réglages : annoncée, hors de la partie qui défile", () => {
+  const page = (error?: string) => <SettingsPage title="Réglages" done="Terminé" onClose={() => undefined} error={error}>{null}</SettingsPage>;
+  render(page());
+  expect(host.querySelector("[role=alert]")).toBeNull();
+  render(page("Dossier introuvable."));
+  const alert = host.querySelector("[role=alert]")!;
+  expect([alert.textContent, alert.closest(".settings-page-body")]).toEqual(["Dossier introuvable.", null]);
 });
 
 it("un clic à côté ferme la boîte, pas un clic dedans", () => {

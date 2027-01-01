@@ -9,9 +9,9 @@ Langage visuel commun des apps macOS Aervorn (Navloom, Nuvora, Flux, Glypho, Ves
 | `src/tokens.css` | Variables : couleurs `light-dark()`, tailles, rayons, ombres, polices |
 | `src/base.css` | Réinitialisation, boutons, sélecteur segmenté (`.segmented`), touches de raccourci, À propos, toast, notes de version, mises à jour, Réglages |
 | `src/Keys.tsx` | Raccourci dessiné en touches séparées (`⌘ ,`) |
-| `src/settings.tsx` | Réglages : `SettingsPage`, `SettingsList`, `SettingsSection`, `SettingsGroup`, `SettingRow`, `Switch`, `Segmented`, `Select`, `Checklist`, `StatusPill` |
-| `src/Backdrop.tsx` | Fond d'une boîte de dialogue, fermée par un clic à côté ou par Échap |
-| `src/escape.ts` | `useEscape` : Échap ferme seulement ce qui est au-dessus |
+| `src/settings.tsx` | Réglages : `SettingsPage`, `SettingsList`, `SettingsSection`, `SettingsGroup`, `SettingRow`, `Switch`, `Segmented`, `Select`, `NumberField`, `Checklist`, `StatusPill` |
+| `src/Backdrop.tsx` | Fond d'une boîte de dialogue, fermée par un clic à côté ou par Échap ; ce qui est derrière ne répond plus |
+| `src/escape.ts` | `useEscape` : Échap ferme seulement ce qui est au-dessus ; `dialogShown()` : une boîte est-elle ouverte ? |
 | `src/DropZone.tsx` | Cadre affiché pendant un glisser de fichiers |
 | `src/toast.tsx` | `showToast`, `hideToast` et `<Toaster />` |
 | `src/UpdateNotes.tsx`, `src/notes.ts` | Notes de version bilingues |
@@ -22,7 +22,7 @@ Langage visuel commun des apps macOS Aervorn (Navloom, Nuvora, Flux, Glypho, Ves
 ## Utilisation dans une app
 
 ```json
-"dependencies": { "aervorn-ui": "github:Aervorn/aervorn-ui#v0.3.8" }
+"dependencies": { "aervorn-ui": "github:Aervorn/aervorn-ui#v0.3.9" }
 ```
 
 ```css
@@ -64,10 +64,12 @@ import { Segmented, SettingRow, SettingsGroup, SettingsPage, SettingsSection, Sw
 ```
 
 - `SettingsPage` : tout l'écran, à placer dans un conteneur flex en colonne. Il fournit l'en-tête qui déplace la fenêtre, « Terminé », Échap et la zone qui défile ; l'app ne les refait pas. `windowButtons` laisse 86 px à gauche pour les boutons de la fenêtre quand la barre latérale est masquée. `SettingsList`, déjà compris, ne sert seul que dans un écran qui a son propre en-tête.
+- `error` (dans `SettingsPage`) : bandeau rouge sous l'en-tête, visible sections repliées et page défilée, lu par VoiceOver. Pour une action des Réglages qui a échoué : `<SettingsPage … error={error}>`. L'app le vide (`null`) avant l'essai suivant.
 - `id` : nom stable, unique dans l'app. L'état ouvert ou replié est retenu dans `localStorage` (`settings-section:<id>`) ; `updates` est pris par `UpdateSettings`.
 - `reveal` : déplie la section et la fait défiler à l'écran, pour un menu qui mène droit à elle (« Filtres… »). À `true` seulement dans ce cas, pas à l'ouverture normale des réglages.
 - `tint` : `blue` (par défaut), `purple`, `orange`, `pink`, `yellow`, `teal`, `brown`, `gray`, `red` ou `green`. Le choix par sujet est dans `DESIGN.md`.
-- Commandes possibles dans une ligne : `Segmented`, `Switch`, `Select`, un champ de texte (`<input>`) ou un `.button`. `Segmented`, `Select` et `Switch` acceptent `disabled`. Hors d'une ligne (panneau, fenêtre), `<Segmented fill>` prend toute la largeur.
+- Commandes possibles dans une ligne : `Segmented`, `Switch`, `Select`, `NumberField`, un champ de texte (`<input>`) ou un `.button`. Les quatre premières acceptent `disabled`. Hors d'une ligne (panneau, fenêtre), `<Segmented fill>` prend toute la largeur.
+- `<NumberField label="…" value={keep} min={1} max={100} onChange={setKeep} />` : petit nombre entier (64 px). Le champ peut être vidé avant de retaper ; `onChange` ne reçoit que des entiers entre `min` et `max`, à chaque frappe valable (`5` puis `50`). Une action lourde ne doit donc pas partir directement de là.
 - `danger` : section des suppressions définitives (bordure, titre et icône rouges, sans `tint` à donner).
 - `<StatusPill tone="success">Installé</StatusPill>` : état en lecture seule, à droite d'une ligne. `tone` : `success`, `warning`, `danger` ou `neutral` (par défaut).
 - Résumé ou aide à signaler : `<span className="warning-text">` (à régler) ou `<span className="error-text">` (échec).
@@ -83,6 +85,11 @@ import { Segmented, SettingRow, SettingsGroup, SettingsPage, SettingsSection, Sw
 ```
 
 `Backdrop` fournit le fond et la fermeture au clic à côté ou avec Échap ; la classe `.dialog` reste celle de l'app. Pour empêcher la fermeture pendant une opération : `onClose={() => !busy && setOpen(false)}`.
+
+Tant qu'une boîte ou la fenêtre de mise à jour est ouverte, elle seule répond : tout ce qui est derrière est inactif (`inert`), au clavier (Tab compris) comme au clic. Elle prend le clavier à l'ouverture, sauf si un de ses champs l'a déjà (`autoFocus`), et le rend en se fermant. L'app n'a rien à ajouter, mais :
+- **Raccourcis et menu de macOS** (⌘ , …) : ils ne passent pas par la page, `inert` ne les arrête pas. L'app vérifie `dialogShown()` avant de changer d'écran, sinon la boîte peut disparaître avec lui : `if (!dialogShown()) setScreen("settings")`. La fonction répond aussi « oui » pendant une progression bloquante. À appeler au moment de l'action, pas pendant le rendu.
+- **Menu ou aperçu ouvert depuis une boîte** mais placé ailleurs dans la page (`createPortal`) : il lui faut `useEscape(onClose, "menu")`, sinon il est inactif aussi.
+- Les toasts restent actifs, et une boîte ouverte dans un écran masqué (`hidden`) ne bloque rien.
 
 ### Échap
 
@@ -160,7 +167,7 @@ Puis, dans l'interface :
 Ces composants se redessinent avec leur parent : il doit suivre la langue (`useTranslation`).
 
 Options utiles à certaines apps :
-- `beforeRelaunch` : à faire avant la relance, une fois finie une éventuelle progression bloquante (Nuvora y enregistre le canvas ouvert). Une erreur annule la relance ; son message s'affiche tel quel, et l'app propose « Relancer X » sans retélécharger.
+- `beforeRelaunch` : à faire avant la relance, une fois finie une éventuelle progression bloquante (Nuvora y enregistre le canvas ouvert). Une erreur annule la relance, et l'app propose « Relancer X » sans retélécharger. Son message s'affiche tel quel, suivi de « Clique ensuite sur « Relancer X ». » : il donne seulement la cause et ce qu'il faut faire avant (« une écriture est en cours. Attends la fin. »), **sans** dire de cliquer sur « Relancer X ».
 - `previousAuto` : l'ancien réglage de recherche automatique, repris une seule fois.
 - `backend` : des commandes Rust à la place des plugins (`check`, `install`, `relaunch`). La recherche est limitée à 30 s, les erreurs du plugin sont renvoyées telles quelles (la bibliothèque les reconnaît et les traduit), et l'installation ne relance pas l'app : c'est une commande à part.
 - `notify` et `clearNotify` : afficher et retirer les messages brefs ailleurs que dans le toast commun. À fournir ensemble.
