@@ -24,8 +24,14 @@ Langage visuel commun des apps macOS Aervorn (Navloom, Nuvora, Flux, Glypho, Ves
 ## Utilisation dans une app
 
 ```json
-"dependencies": { "aervorn-ui": "github:Aervorn/aervorn-ui#v0.3.11" }
+"dependencies": { "aervorn-ui": "github:Aervorn/aervorn-ui#v0.3.12" }
 ```
+
+Changer de version :
+- **pnpm** : changer le numéro dans `package.json`, puis `pnpm install`.
+- **npm** : `npm install "aervorn-ui@github:Aervorn/aervorn-ui#v0.3.12"`. Changer seulement `package.json` peut garder l'ancienne version, retenue dans `package-lock.json`.
+
+Vérifier ensuite la version installée : `grep '"version"' node_modules/aervorn-ui/package.json`.
 
 ```css
 @import "aervorn-ui/tokens.css";   /* dans src/styles/tokens.css, avant les variables de l'app */
@@ -66,11 +72,12 @@ import { Segmented, SettingRow, SettingsGroup, SettingsPage, SettingsSection, Sw
 ```
 
 - `SettingsPage` : tout l'écran, à placer dans un conteneur flex en colonne. Il fournit l'en-tête qui déplace la fenêtre, « Terminé », Échap et la zone qui défile ; l'app ne les refait pas. `windowButtons` laisse 86 px à gauche pour les boutons de la fenêtre quand la barre latérale est masquée. `SettingsList`, déjà compris, ne sert seul que dans un écran qui a son propre en-tête.
-- `error` (dans `SettingsPage`) : bandeau rouge sous l'en-tête, visible sections repliées et page défilée, lu par VoiceOver. Pour une action des Réglages qui a échoué : `<SettingsPage … error={error}>`. L'app le vide (`null`) avant l'essai suivant.
+- `error` (dans `SettingsPage`) : bandeau rouge sous l'en-tête, visible sections repliées et page défilée, lu par VoiceOver. Pour une action des Réglages qui a échoué : `<SettingsPage … error={error}>`. L'app le vide (`null`) avant l'essai suivant. `errorClose={{ label: "Fermer", onClose: … }}` ajoute une croix.
 - `id` : nom stable, unique dans l'app. L'état ouvert ou replié est retenu dans `localStorage` (`settings-section:<id>`) ; `updates` est pris par `UpdateSettings`.
 - `reveal` : déplie la section et la fait défiler à l'écran, pour un menu qui mène droit à elle (« Filtres… »). À `true` seulement dans ce cas, pas à l'ouverture normale des réglages.
 - `tint` : `blue` (par défaut), `purple`, `orange`, `pink`, `yellow`, `teal`, `brown`, `gray`, `red` ou `green`. Le choix par sujet est dans `DESIGN.md`.
-- Commandes possibles dans une ligne : `Segmented`, `Switch`, `Select`, `NumberField`, un champ de texte (`<input>`) ou un `.button`. Les quatre premières acceptent `disabled`. Hors d'une ligne (panneau, fenêtre), `<Segmented fill>` prend toute la largeur.
+- Commandes possibles dans une ligne : `Segmented`, `Switch`, `Select`, `NumberField`, un champ de texte (`<input>`) ou un `.button`. Les quatre premières acceptent `disabled`. Hors d'une ligne (panneau, fenêtre), `<Segmented fill>` prend toute la largeur ; un libellé trop long y prend la place qu'il lui faut.
+- `Segmented` avec des icônes : `options={[["grid", "Mosaïque", LayoutGrid], ["list", "Liste", Rows3]]}`. Seule l'icône s'affiche ; le libellé devient son infobulle et son nom pour VoiceOver.
 - `<NumberField label="…" value={keep} min={1} max={100} onChange={setKeep} />` : petit nombre entier (64 px). Le champ peut être vidé avant de retaper ; `onChange` ne reçoit que des entiers entre `min` et `max`, à chaque frappe valable (`5` puis `50`). Une action lourde ne doit donc pas partir directement de là.
 - `danger` : section des suppressions définitives (bordure, titre et icône rouges, sans `tint` à donner).
 - `<StatusPill tone="success">Installé</StatusPill>` : état en lecture seule, à droite d'une ligne. `tone` : `success`, `warning`, `danger` ou `neutral` (par défaut).
@@ -90,12 +97,15 @@ import { Segmented, SettingRow, SettingsGroup, SettingsPage, SettingsSection, Sw
 - `label` : nom lu par VoiceOver, en général le titre de la boîte.
 - `locked` : pendant une opération, ni Échap ni un clic à côté ne ferment la boîte. Les boutons sont à désactiver par l'app.
 - `onSubmit` : la boîte devient un formulaire, validé avec Entrée ou un bouton `type="submit"` ; rien ne part si elle est verrouillée. Dans ce cas, les autres boutons (« Annuler ») ont besoin de `type="button"`.
+- `top` : distance au haut de la fenêtre, en pixels ou en CSS (`top="18vh"`). Sans elle, la boîte est centrée.
+- `keys` : touches propres à la boîte, `{ Enter: finish }` ou `{ Space: close }`, même si rien n'y a le clavier. Un bouton ou un champ choisi passe avant, et rien ne part si la boîte est verrouillée ou recouverte. Pour valider un champ, c'est `onSubmit`.
 - `width`, `className` : largeur en pixels, classe ajoutée à `dialog`. L'aspect de `.dialog` et de ses boutons reste celui de l'app.
 
-`Backdrop` seul, sans cadre, sert à ce qui ne ressemble pas à une boîte (aperçu d'image, palette). Il fournit le fond, le clic à côté et Échap ; l'app ajoute alors `role="dialog"`, `aria-modal` et `aria-label` à son contenu.
+`Backdrop` seul, sans cadre, sert à ce qui ne ressemble pas à une boîte (aperçu d'image, palette). Il fournit le fond, le clic à côté et Échap, et accepte `top`, `keys` et `className` (ajoutée au fond) ; l'app ajoute alors `role="dialog"`, `aria-modal` et `aria-label` à son contenu.
 
 Tant qu'une boîte ou la fenêtre de mise à jour est ouverte, elle seule répond : tout ce qui est derrière est inactif (`inert`), au clavier (Tab compris) comme au clic. Elle prend le clavier à l'ouverture, sauf si un de ses champs l'a déjà (`autoFocus`), et le rend en se fermant. L'app n'a rien à ajouter, mais :
 - **Raccourcis et menu de macOS** (⌘ , …) : ils ne passent pas par la page, `inert` ne les arrête pas. L'app vérifie `dialogShown()` avant de changer d'écran, sinon la boîte peut disparaître avec lui : `if (!dialogShown()) setScreen("settings")`. La fonction répond aussi « oui » pendant une progression bloquante. À appeler au moment de l'action, pas pendant le rendu.
+- **Collage et dépôt de fichiers** : `inert` n'arrête pas non plus un écouteur `paste` posé sur `window`, ni les fichiers déposés dans la fenêtre (événement de Tauri). Ces deux écouteurs vérifient eux aussi `dialogShown()`.
 - **Menu ou aperçu ouvert depuis une boîte** mais placé ailleurs dans la page (`createPortal`) : il lui faut `useEscape(onClose, "menu")`, sinon il est inactif aussi.
 - Les toasts restent actifs, et une boîte ouverte dans un écran masqué (`hidden`) ne bloque rien.
 

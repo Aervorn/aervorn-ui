@@ -167,7 +167,16 @@ textarea {
   color: var(--text);
 }
 
-/* Toute la largeur disponible, en parts égales */
+.segmented button.icon-only {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 24px;
+  padding: 0;
+}
+
+/* Toute la largeur disponible, en parts égales ; un libellé trop long prend la place qu'il lui faut */
 .segmented.fill {
   width: 100%;
   flex-shrink: 1;
@@ -175,8 +184,8 @@ textarea {
 
 .segmented.fill button {
   flex: 1;
-  min-width: 0;
-  padding-inline: 8px;
+  min-width: max-content;
+  padding-inline: 4px;
   white-space: nowrap;
 }
 

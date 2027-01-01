@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Backdrop } from "./Backdrop";
+import { Backdrop, type DialogKeys, type DialogTop } from "./Backdrop";
 
 export interface DialogProps {
   /** Nom de la boîte, lu par VoiceOver : en général le même que son titre. */
@@ -9,6 +9,10 @@ export interface DialogProps {
   locked?: boolean;
   /** La boîte est alors un formulaire : appelé avec Entrée ou un bouton `type="submit"`. */
   onSubmit?: () => void;
+  /** Distance au haut de la fenêtre, en pixels ou en CSS (`"18vh"`). Sans elle, la boîte est centrée. */
+  top?: DialogTop;
+  /** Touches propres à la boîte (`{ Enter: finish }`), même si rien n'y a le clavier. Un champ à valider : `onSubmit`. */
+  keys?: DialogKeys;
   /** En pixels ; sinon, la largeur de `.dialog` dans l'app. */
   width?: number;
   /** Ajouté à `dialog`. */
@@ -17,7 +21,7 @@ export interface DialogProps {
 }
 
 /** Boîte de dialogue : le fond, la fermeture et le clavier viennent de `Backdrop` ; l'aspect de `.dialog` reste celui de l'app. */
-export function Dialog({ label, onClose, locked = false, onSubmit, width, className, children }: DialogProps) {
+export function Dialog({ label, onClose, locked = false, onSubmit, top, keys, width, className, children }: DialogProps) {
   const frame = {
     className: className ? `dialog ${className}` : "dialog",
     style: width === undefined ? undefined : { width },
@@ -27,7 +31,7 @@ export function Dialog({ label, onClose, locked = false, onSubmit, width, classN
   };
   return (
     // Verrouillée, elle garde Échap pour elle : rien ne se ferme derrière
-    <Backdrop onClose={() => !locked && onClose()}>
+    <Backdrop onClose={() => !locked && onClose()} top={top} keys={locked ? undefined : keys}>
       {onSubmit ? (
         <form
           {...frame}

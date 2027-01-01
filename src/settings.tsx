@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ComponentType, type ReactNode } from "react";
 import { ChevronRight, type LucideIcon } from "lucide-react";
 import { Banner } from "./Banner";
 import { useLayer } from "./escape";
@@ -13,13 +13,15 @@ export interface SettingsPageProps {
   windowButtons?: boolean;
   /** Une action des Réglages a échoué : bandeau sous l'en-tête, visible sections repliées et page défilée. Vide : rien. */
   error?: ReactNode;
+  /** Croix du bandeau d'erreur : `label` est « Fermer », dans la langue de l'app ; `onClose` vide `error`. */
+  errorClose?: { label: string; onClose: () => void };
   /** Les sections (`SettingsSection`, puis `UpdateSettings`). */
   children: ReactNode;
 }
 
 /** Écran des Réglages complet : en-tête qui déplace la fenêtre, « Terminé », Échap, et la colonne de sections qui défile.
  *  À placer dans un conteneur flex en colonne, à la place du contenu de l'app. */
-export function SettingsPage({ title, done, onClose, windowButtons = false, error, children }: SettingsPageProps) {
+export function SettingsPage({ title, done, onClose, windowButtons = false, error, errorClose, children }: SettingsPageProps) {
   const page = useRef<HTMLDivElement>(null);
   useLayer(onClose, "screen", page);
   return (
@@ -32,7 +34,13 @@ export function SettingsPage({ title, done, onClose, windowButtons = false, erro
       </header>
       {error && (
         <div className="settings-page-error">
-          <Banner>{error}</Banner>
+          {errorClose ? (
+            <Banner onClose={errorClose.onClose} closeLabel={errorClose.label}>
+              {error}
+            </Banner>
+          ) : (
+            <Banner>{error}</Banner>
+          )}
         </div>
       )}
       <div className="settings-page-body">
@@ -158,13 +166,17 @@ export function Switch({ label, checked, disabled, onChange }: SwitchProps) {
   );
 }
 
+/** Une icône Lucide, ou un composant qui accepte `size`. */
+type SegmentIcon = ComponentType<{ size?: number }>;
+
 export interface SegmentedProps<T extends string | number> {
   /** Nom lu par VoiceOver : le même que celui de la ligne. */
   label: string;
   value: T;
-  options: readonly (readonly [value: T, label: string])[];
+  /** Avec une icône, elle seule s'affiche ; le libellé devient son infobulle et son nom pour VoiceOver. */
+  options: readonly (readonly [value: T, label: string, icon?: SegmentIcon])[];
   disabled?: boolean;
-  /** Toute la largeur disponible, en parts égales : hors d'une ligne de réglage (panneau, fenêtre). */
+  /** Toute la largeur disponible, en parts égales (un libellé trop long prend la place qu'il lui faut) : hors d'une ligne de réglage (panneau, fenêtre). */
   fill?: boolean;
   onChange: (value: T) => void;
 }
@@ -173,9 +185,18 @@ export interface SegmentedProps<T extends string | number> {
 export function Segmented<T extends string | number>({ label, value, options, disabled, fill, onChange }: SegmentedProps<T>) {
   return (
     <div className={`segmented${fill ? " fill" : ""}`} role="group" aria-label={label}>
-      {options.map(([v, text]) => (
-        <button key={v} type="button" className={v === value ? "selected" : ""} aria-pressed={v === value} disabled={disabled} onClick={() => onChange(v)}>
-          {text}
+      {options.map(([v, text, Icon]) => (
+        <button
+          key={v}
+          type="button"
+          className={[v === value && "selected", Icon && "icon-only"].filter(Boolean).join(" ")}
+          aria-pressed={v === value}
+          aria-label={Icon && text}
+          title={Icon && text}
+          disabled={disabled}
+          onClick={() => onChange(v)}
+        >
+          {Icon ? <Icon size={14} /> : text}
         </button>
       ))}
     </div>

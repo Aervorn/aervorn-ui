@@ -4,7 +4,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Backdrop } from "../src/Backdrop";
 import { dialogShown, useEscape } from "../src/escape";
-import { NumberField, SettingsPage } from "../src/settings";
+import { NumberField, Segmented, SettingsPage } from "../src/settings";
 import { Banner, createUpdater, Dialog, showToast, Toaster, UpdateDialog } from "../src";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -376,6 +376,65 @@ it("bandeau : rôle selon la couleur, croix seulement s'il peut être fermé", (
   expect([host.querySelector("[role=alert]")!.textContent, host.querySelector("button")]).toEqual(["Échec", null]);
   render(<Banner tone="warning" onClose={close} closeLabel="Fermer">À régler</Banner>);
   expect(host.querySelector("[role=status].warning")).not.toBeNull();
+  act(() => host.querySelector<HTMLButtonElement>("button[aria-label=Fermer]")!.click());
+  expect(close).toHaveBeenCalledTimes(1);
+});
+
+describe("touches propres à une boîte", () => {
+  const press = (code: string, target: EventTarget = document.body, init: KeyboardEventInit = {}) =>
+    act(() => void target.dispatchEvent(new KeyboardEvent("keydown", { code, key: code, bubbles: true, cancelable: true, ...init })));
+
+  it("répondent sans rien choisir, mais laissent un bouton ou un champ répondre, et n'atteignent pas l'app", () => {
+    const enter = vi.fn();
+    const app = vi.fn();
+    window.addEventListener("keydown", app);
+    render(<Dialog label="Note vocale" keys={{ Enter: enter }} onClose={() => undefined}><button>Annuler</button><input /></Dialog>);
+    press("Enter");
+    press("NumpadEnter");
+    press("Enter", document.body, { repeat: true });
+    expect([enter.mock.calls.length, app.mock.calls.length]).toEqual([2, 0]);
+    press("Enter", host.querySelector("button")!);
+    press("Enter", host.querySelector("input")!);
+    press("Enter", document.body, { metaKey: true });
+    press("Space");
+    expect([enter.mock.calls.length, app.mock.calls.length]).toEqual([2, 4]);
+    window.removeEventListener("keydown", app);
+  });
+
+  it("rien si la boîte est verrouillée, ou sous une autre boîte, un menu ou une progression", () => {
+    const enter = vi.fn();
+    const Menu = () => (useEscape(() => undefined, "menu"), null);
+    const box = (locked: boolean) => <Dialog key="1" label="1" locked={locked} keys={{ Enter: enter }} onClose={() => undefined}>1</Dialog>;
+    for (const above of [<Dialog key="2" label="2" onClose={() => undefined}>2</Dialog>, <Menu key="2" />, <Progress key="2" />]) {
+      render([box(false), above]);
+      press("Enter");
+    }
+    render(box(true));
+    press("Enter");
+    expect(enter).not.toHaveBeenCalled();
+    render(box(false));
+    press("Enter");
+    expect(enter).toHaveBeenCalledTimes(1);
+  });
+});
+
+it("`top` place la boîte en haut", () => {
+  render(<Dialog label="1" top="18vh" onClose={() => undefined}>1</Dialog>);
+  const style = host.querySelector<HTMLElement>(".backdrop")!.style;
+  expect([style.alignItems, style.paddingTop]).toEqual(["start", "18vh"]);
+});
+
+it("Segmented : une icône a le libellé pour nom", () => {
+  const Icon = () => <svg />;
+  render(<Segmented label="Affichage" value="grid" options={[["grid", "Mosaïque", Icon], ["text", "Texte"]]} onChange={() => undefined} />);
+  const [icon, text] = Array.from(host.querySelectorAll("button"));
+  expect([icon.textContent, icon.getAttribute("aria-label"), icon.title, icon.className]).toEqual(["", "Mosaïque", "Mosaïque", "selected icon-only"]);
+  expect([text.textContent, text.hasAttribute("aria-label")]).toEqual(["Texte", false]);
+});
+
+it("erreur des réglages : croix facultative", () => {
+  const close = vi.fn();
+  render(<SettingsPage title="Réglages" done="Terminé" onClose={() => undefined} error="Échec" errorClose={{ label: "Fermer", onClose: close }}>{null}</SettingsPage>);
   act(() => host.querySelector<HTMLButtonElement>("button[aria-label=Fermer]")!.click());
   expect(close).toHaveBeenCalledTimes(1);
 });

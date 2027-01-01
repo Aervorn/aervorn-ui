@@ -36,6 +36,9 @@ const isDialog = (layer: Layer) => !!layer.box && layer.level >= LEVELS.dialog;
  *  un menu de macOS (⌘ ,) ne change pas l'écran derrière elle. À appeler au moment de l'action, pas pendant le rendu. */
 export const dialogShown = () => progressShown() || layers.some((layer) => isDialog(layer) && visible(layer.box!));
 
+/** `box` est-elle au-dessus de tout le reste, menus et progressions compris ? */
+export const onTop = (box: HTMLElement | null) => !!box && topOf(layers.filter((layer) => !layer.box || visible(layer.box)))?.box === box;
+
 /** Valeur posée dans `inert` : l'attribut que l'app pose elle-même (vide) n'est jamais retiré. */
 const MARK = "aervorn-ui";
 const marked = new Set<HTMLElement>();

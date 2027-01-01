@@ -1,4 +1,5 @@
 export { Backdrop } from "./Backdrop";
+export type { BackdropProps, DialogKeys, DialogTop } from "./Backdrop";
 export { Banner } from "./Banner";
 export type { BannerProps } from "./Banner";
 export { Dialog } from "./Dialog";
