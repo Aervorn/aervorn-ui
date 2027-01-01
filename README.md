@@ -11,7 +11,7 @@ Langage visuel commun des apps macOS Aervorn (Navloom, Nuvora, Flux, Glypho, Ves
 | `src/Keys.tsx` | Raccourci dessiné en touches séparées (`⌘ ,`) |
 | `src/settings.tsx` | Réglages : `SettingsPage`, `SettingsList`, `SettingsSection`, `SettingsGroup`, `SettingRow`, `Switch`, `Segmented`, `Select`, `NumberField`, `Checklist`, `StatusPill` |
 | `src/Dialog.tsx` | Boîte de dialogue : cadre, nom pour VoiceOver, verrouillage |
-| `src/Banner.tsx` | Bandeau d'erreur ou d'avertissement dans un écran |
+| `src/Banner.tsx` | Bandeau d'erreur ou d'avertissement dans un écran ou une boîte |
 | `src/Backdrop.tsx` | Fond d'une boîte de dialogue, fermée par un clic à côté ou par Échap ; ce qui est derrière ne répond plus |
 | `src/escape.ts` | `useEscape` : Échap ferme seulement ce qui est au-dessus ; `dialogShown()` : une boîte est-elle ouverte ? |
 | `src/DropZone.tsx` | Cadre affiché pendant un glisser de fichiers |
@@ -24,7 +24,7 @@ Langage visuel commun des apps macOS Aervorn (Navloom, Nuvora, Flux, Glypho, Ves
 ## Utilisation dans une app
 
 ```json
-"dependencies": { "aervorn-ui": "github:Aervorn/aervorn-ui#v0.3.10" }
+"dependencies": { "aervorn-ui": "github:Aervorn/aervorn-ui#v0.3.11" }
 ```
 
 ```css
@@ -137,7 +137,7 @@ Le contenu ordinaire de l'app reste sous 90.
 <Banner tone="warning" onClose={dismiss} closeLabel="Fermer">3 favoris sont encore à trier.</Banner>
 ```
 
-Message lié à un écran, en haut de celui-ci ; l'app place le bandeau et sa marge. `tone` : `error` (rouge, par défaut) pour un échec ou un accès refusé, `warning` (orange) pour ce qui reste à régler. `onClose` et `closeLabel`, ensemble, ajoutent une croix. Dans les Réglages, passer par `error` de `SettingsPage`.
+Message lié à un écran, en haut de celui-ci, ou à une boîte de dialogue, au-dessus de ses boutons. `Banner` n'a aucune marge autour de lui : l'app ajoute la sienne dans les deux cas. `tone` : `error` (rouge, par défaut) pour un échec ou un accès refusé, `warning` (orange) pour ce qui reste à régler. `onClose` et `closeLabel`, ensemble, ajoutent une croix. `title` : infobulle, pour le détail technique d'une erreur. Dans les Réglages, passer par `error` de `SettingsPage`.
 
 ## Zone de dépôt de fichiers
 

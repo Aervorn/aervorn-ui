@@ -371,7 +371,8 @@ describe("Dialog", () => {
 
 it("bandeau : rôle selon la couleur, croix seulement s'il peut être fermé", () => {
   const close = vi.fn();
-  render(<Banner>Échec</Banner>);
+  render(<Banner title="code 5">Échec</Banner>);
+  expect(host.querySelector("[role=alert]")!.getAttribute("title")).toBe("code 5");
   expect([host.querySelector("[role=alert]")!.textContent, host.querySelector("button")]).toEqual(["Échec", null]);
   render(<Banner tone="warning" onClose={close} closeLabel="Fermer">À régler</Banner>);
   expect(host.querySelector("[role=status].warning")).not.toBeNull();

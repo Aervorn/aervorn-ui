@@ -15,14 +15,16 @@ export type BannerProps = Closing & {
   tone?: "error" | "warning";
   /** Un ou deux `.button`, à droite du texte. */
   action?: ReactNode;
+  /** Infobulle : le détail technique d'une erreur, par exemple. */
+  title?: string;
   children: ReactNode;
 };
 
-/** Message lié à un écran, à placer en haut de celui-ci ; la marge autour est celle de l'écran. Réglages : `error` de `SettingsPage`. */
-export function Banner({ tone = "error", action, onClose, closeLabel, children }: BannerProps) {
+/** Message lié à un écran (en haut de celui-ci) ou à une boîte de dialogue ; la marge autour vient de l'app. Réglages : `error` de `SettingsPage`. */
+export function Banner({ tone = "error", action, title, onClose, closeLabel, children }: BannerProps) {
   return (
     // Une erreur est lue tout de suite par VoiceOver, le reste quand il a fini sa phrase
-    <div className={`message-banner ${tone}`} role={tone === "error" ? "alert" : "status"}>
+    <div className={`message-banner ${tone}`} role={tone === "error" ? "alert" : "status"} title={title}>
       <div className="message-banner-text">{children}</div>
       {action}
       {onClose && (
